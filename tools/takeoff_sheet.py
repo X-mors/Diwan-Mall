@@ -337,12 +337,59 @@ def workbook(n, d, rows, out_xlsx):
             s2.cell(row, 2, lab)
             s2.cell(row, 3, w.get("length_gross"))
             row += 1
+    row = _openings_count(s2, row + 1, d, rows, Font, hdr_fill, B)
     s2.column_dimensions["A"].width = 22
     s2.column_dimensions["B"].width = 40
     s2.column_dimensions["C"].width = 18
     s2.column_dimensions["D"].width = 14
     _assumptions_sheet(wb, n, d, rows, Font, hdr_fill, B)
     wb.save(out_xlsx)
+
+
+def _openings_count(s2, row, d, rows, Font, hdr_fill, B):
+    """Owner 2026-11-29: every takeoff summary states how many doors, windows and duct openings the floor has."""
+    from collections import Counter
+    pre = d["preliminary"]
+    doors, svc, wins = Counter(), Counter(), Counter()
+    for r in rows:
+        for o in r.get("openings") or []:
+            w = round(o["width"], 2)
+            if o["type"] == "door":
+                doors[w] += 1
+            elif o["type"] == "window" and abs(w - 0.80) <= 0.03:
+                svc[w] += 1
+            elif o["type"] == "window":
+                wins[w] += 1
+            else:
+                doors[("فتحة بلا باب", w)] += 1
+    n_duct = sum(len(v) for v in (pre.get("shaft_doors", {}).get("by_wall") or {}).values())
+    s2.cell(row, 1, f"عدد الفتحات في الدور {d['floor_no']} (المخصومة من المباني)").font = Font(bold=True)
+    row += 1
+    for j, h in enumerate(["البند", "العدد", "المقاس في المباني"], 1):
+        c = s2.cell(row, j, h); c.font = Font(bold=True); c.fill = hdr_fill; c.border = B
+    row += 1
+    items = []
+    for w, k in sorted(doors.items(), key=lambda kv: str(kv[0])):
+        if isinstance(w, tuple):
+            items.append((f"{w[0]} {w[1]:.2f}", k, f"{w[1]:.2f} عرض"))
+        else:
+            items.append((f"باب {w:.2f}", k, f"{w + 0.05:.2f} × 2.30"))
+    items.append(("إجمالي الأبواب", sum(doors.values()), None))
+    for w, k in sorted(svc.items()):
+        items.append((f"شباك خدمات {w:.2f}×0.60", k, "0.85 × 0.65"))
+    sill = d["params"].get("window_sill")
+    for w, k in sorted(wins.items()):
+        items.append((f"شباك {w:.2f}", k, f"{w:.2f} × " + ("الارتفاع فوق جلسة 1.00" if sill else "الارتفاع كله")))
+    items.append(("إجمالي الشبابيك", sum(svc.values()) + sum(wins.values()), None))
+    items.append(("فتحات أبواب الدكت (غير مرسومة)", n_duct, "0.60 × 0.80"))
+    for a, b, c3 in items:
+        bold = a.startswith("إجمالي") or a.startswith("فتحات")
+        for j, v in enumerate([a, b, c3], 1):
+            c = s2.cell(row, j, v); c.border = B
+            if bold:
+                c.font = Font(bold=True)
+        row += 1
+    return row
 
 
 SRC_AR = {"slab": "بلاطة", "outside slab outline (general thickness)": "خارج حدود البلاطة المرسومة (سمك عام)"}
