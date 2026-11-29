@@ -281,7 +281,25 @@ def workbook(n, d, rows, out_xlsx):
     s2["A1"] = f"ملخص حصر مباني الدور {n}"
     s2["A1"].font = Font(bold=True, size=13)
     sh = ws.title
-    row = 3
+    # floor card (owner 2026-11-29: every takeoff states the floor and its number of duct openings)
+    sd = pre.get("shaft_doors", {}) or {}
+    n_sh = sd.get("n_shafts", 0)
+    osum = (d.get("openings") or {}).get("summary") or {}
+    card = [("الدور", f"الدور {n}" + (f" (منسوب +{d['level']:.2f})" if d.get("level") is not None else "")),
+            ("عدد الحوائط المحسوبة", len(rows)),
+            ("عدد فتحات الدكت (باب خدمة 60×80 لكل دكت)", n_sh),
+            ("خصم فتحات الدكت (م²)", round(n_sh * 0.48, 2)),
+            ("عدد الأبواب", (osum.get("doors") or {}).get("count")),
+            ("صافي المباني (م²)", f"='{sh}'!M{rt}")]
+    s2.cell(3, 1, "بيانات الدور").font = Font(bold=True)
+    for i, (k, v) in enumerate(card):
+        s2.cell(4 + i, 1, k).border = B
+        c = s2.cell(4 + i, 2, v)
+        c.border = B
+        if k.startswith("صافي"):
+            c.number_format = "0.00"
+            c.font = Font(bold=True)
+    row = 4 + len(card) + 1
     for title, col_letter, keys in (("حسب السمك", "C", sorted({ws.cell(i, 3).value for i in range(r0 + 1, last + 1)}, key=str)),
                                     ("حسب النوع", "D", sorted({ws.cell(i, 4).value for i in range(r0 + 1, last + 1)}))):
         s2.cell(row, 1, title).font = Font(bold=True)
