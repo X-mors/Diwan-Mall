@@ -92,6 +92,16 @@ SOLID_KINDS = ("wall", "column", "solid_try", "extension", "mass", "shaft")
 # ============================================================================
 # parameters (heights are NOT in the plans)
 # ============================================================================
+# Walls missing from the drawing by a drafting error (checked against the floors drawn the same way), added as
+# masonry walls so the takeoff matches what is built.  Reviewed one by one; shown in the takeoff Excel with a note.
+DRAWING_FIXES = {
+    # F08: east wall of the duct at (9.07..9.54, 2.87..3.59) not drawn (the duct and its X box are there; F06/F07 draw
+    # it as W 0.12 x 0.72 at x=9.54).  Check 2026-11-29: output/questions/F08_shaft_east_wall.png
+    8: [{"id": "FIX-1", "x1": 9.54, "y1": 2.87, "x2": 9.54, "y2": 3.59, "thickness": 0.12,
+         "reason": "جدار الدكت الشرقي غير مرسوم في الدور 8 (خطأ رسم) - أُضيف مثل الدورين 6 و7"}],
+}
+
+
 @dataclass
 class Params:
     storey: float = STOREY_HEIGHT     # floor-to-floor (level marks +8.90 ... +28.10)
@@ -105,6 +115,7 @@ class Params:
     ceiling_plaster: bool = False     # owner 2026-11-27: NO plaster on ceilings (anywhere)
     plaster_ded_corridor: float = 0.50  # corridor (+ lift lobby): 10 cm bottom + 40 cm top (suspended ceiling, corridor only)
     lift_front_out: bool = True       # lift front wall under the 25x90 beam: masonry LATER, out of the takeoff now (owner)
+    drawing_fixes: bool = True        # add walls missing by a drafting error (DRAWING_FIXES)
     lift_c_leg_masonry: bool = True   # the long leg of the C lift core is MASONRY, not concrete (owner 2026-11-27)
     shaft_door: tuple = (0.60, 0.80)  # owner 2026-11-27: every shaft/duct has a service door 60x80 -> deducted from its wall
     lift_c_leg_beam: float = 0.90     # owner 2026-11-27 ("maybe a beam there"): the structural draws the leg as concrete, so no
@@ -391,7 +402,7 @@ def masonry_estimate(walls, P, exclude_ids=(), HW=None, conc_len=None, rows=None
                          "openings": [{"type": o["type"], "width": o["width"], "at": o.get("at")} for o in w["openings"]
                                       if o not in skipped],
                          "openings_in_concrete": [{"type": o["type"], "width": o["width"], "at": o.get("at")} for o in skipped],
-                         "note": (w.get("reason") if w["id"] == "LIFT-C" else
+                         "note": (w.get("reason") if w["id"] == "LIFT-C" or w["id"].startswith("FIX-") else
                                   (f"{w.get('_tr_note')}" if w.get("_tr_note") else None))})
         for key in (f"{w['family']}|{w['kind']}", f"{w['family']}|ALL", f"ALL|{w['kind']}", "ALL|ALL"):
             a = agg[key]
@@ -744,6 +755,16 @@ def merge_floor(b, P: Params):
             lift_info["long_leg_beam_assumed"] = f"25x{P.lift_c_leg_beam * 100:.0f}"
         walls_m.append(c_leg)
         lift_info["long_leg_masonry_height"] = HL[c_leg["id"]]["H_mean"]
+    fixes = []
+    for f in DRAWING_FIXES.get(b["floor_no"], []) if P.drawing_fixes else []:
+        L = math.dist((f["x1"], f["y1"]), (f["x2"], f["y2"]))
+        ang = round(math.degrees(math.atan2(f["y2"] - f["y1"], f["x2"] - f["x1"])) % 180, 1)
+        fixes.append(dict(f, angle=ang, family=f"{f['thickness']:.2f}", kind=f.get("kind", "shaft"), length_gross=round(L, 3),
+                          length_net=round(L, 3), openings=[], openings_width=0.0, needs_check=False))
+    if fixes and HW:
+        import masonry_heights as mh
+        HW.update({k: v for k, v in mh.wall_heights(b["floor_no"], fixes, elements).items() if not k.startswith("_")})
+    walls_m.extend(fixes)
     # walls lying (almost) entirely inside a STRUCTURAL column / shear wall / core (e.g. the Z core, owner 2026-11-27):
     # concrete, not masonry -> listed as excluded instead of a counted wall with net 0
     in_str = sorted(w["id"] for w in walls if w["id"] in conc_len and w["length_gross"] - conc_len[w["id"]] <= 0.10
