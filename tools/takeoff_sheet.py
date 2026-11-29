@@ -271,7 +271,79 @@ def workbook(n, d, rows, out_xlsx):
     s2.column_dimensions["B"].width = 40
     s2.column_dimensions["C"].width = 18
     s2.column_dimensions["D"].width = 14
+    _assumptions_sheet(wb, n, d, rows, Font, hdr_fill, B)
     wb.save(out_xlsx)
+
+
+SRC_AR = {"slab": "بلاطة", "outside slab outline (general thickness)": "خارج حدود البلاطة المرسومة (سمك عام)"}
+
+
+def _assumptions_sheet(wb, n, d, rows, Font, hdr_fill, B):
+    """Sheet 3: the rules and assumptions behind the numbers, plus every wall whose height is not the plain 3.00."""
+    pre = d["preliminary"]
+    s = wb.create_sheet("افتراضات وملاحظات")
+    s.sheet_view.rightToLeft = True
+    s["A1"] = f"افتراضات وملاحظات حصر مباني الدور {n}"
+    s["A1"].font = Font(bold=True, size=13)
+    sill = d["params"].get("window_sill")
+    lines = [
+        "المسقط: المعماري للدور، الارتفاعات من السقف الإنشائي فوق الدور نفسه (بُني مطابقًا للإنشائي).",
+        "ارتفاع الدور 3.20 من وش بلاطة لوش بلاطة (صافي 3.00 تحت بلاطة 20 سم كما نُفذ).",
+        "ارتفاع المباني = 3.20 − عمق الخرسانة فوق الحائط: بلاطة 0.20 ← 3.00، بلاطة 0.35 ← 2.85، كمرة عمق 70 ← 2.50، كمرة عمق 90 ← 2.30. "
+        "الحائط الذي يمر تحت أكثر من عمق يُحسب ارتفاعه متوسطًا بالأطوال.",
+        "الأبواب: ارتفاع 2.30 وعرض الفتحة في المباني = عرض اللوحة + 5 سم.",
+        "شبابيك الخدمات 80×60 ← فتحة المباني 85×65.",
+        ("باقي الشبابيك: جلسة 1.00 مباني تحت الشباك (الدورين 2 و5 فقط)." if sill else
+         "باقي الشبابيك: فراغ بالارتفاع كله (لا مباني تحت الشباك في هذا الدور)."),
+        "الواجهات الزجاجية (كيرتن وول): لا مباني ولا دروة تحتها.",
+        f"أبواب الدكتات: باب خدمة 60×80 (0.48 م²) لكل دكت، عدد {pre.get('shaft_doors', {}).get('n_shafts', 0)} في هذا الدور، يُخصم من الحائط المحيط بالدكت.",
+        "أعمدة وحوائط القص والكور الخرساني بالإنشائي: يُخصم طول الحائط الواقع داخلها (حوائط القص 0.30 كما بالإنشائي).",
+        "عناصر tr الموجودة بالإنشائي خرسانة؛ الحائط عليها لا يُحسب إلا الجزء خارج العمود الإنشائي.",
+        "حائط واجهة المصعد تحت الكمرة 25×90: مباني لاحقًا (غير محسوب الآن). الضلع الطويل لحرف C حول المصعد: مباني، "
+        "ارتفاعه تحت كمرة 25×90 مفترضة (غير مرسومة بالإنشائي) — يحتاج تأكيد المالك.",
+        "خارج الحصر: الزرّاعات ودراوي الزرّاعات وتراسات الدور الثاني وبروزات البلاطات الديكورية.",
+        "الأطوال كما قُرئت من خطوط الحوائط بالمعماري؛ قطع قصيرة بسمك غير قياسي تُركت كما قرئت (قائمة أدناه).",
+    ]
+    r = 3
+    for t in lines:
+        s.cell(r, 1, "•")
+        s.cell(r, 2, t)
+        r += 1
+    r += 1
+    mh = pre.get("masonry_heights", {})
+    s.cell(r, 1, "أطوال الحوائط حسب الارتفاع").font = Font(bold=True)
+    r += 1
+    for k, v in sorted((mh.get("length_by_height") or {}).items(), reverse=True):
+        s.cell(r, 2, f"ارتفاع {k} م"); s.cell(r, 3, v); r += 1
+    r += 1
+    recs = {w["id"]: w for w in d["walls"]["records"]}
+    s.cell(r, 1, "حوائط ارتفاعها أقل من 3.00 (السبب من الإنشائي)").font = Font(bold=True)
+    r += 1
+    for j, h in enumerate(["رقم الحائط", "الطول (م)", "الارتفاع (م)", "الخرسانة فوقه (الطول م ← العمق)"], 1):
+        c = s.cell(r, j, h); c.font = Font(bold=True); c.fill = hdr_fill; c.border = B
+    r += 1
+    for w in rows:
+        if w["height"] >= 2.995:
+            continue
+        runs = (recs.get(w["id"], {}) or {}).get("masonry_height_runs") or []
+        src = "، ".join(f"{b - a:.2f} ← {SRC_AR.get(t, t.replace('beam', 'كمرة'))} ({dep * 100:.0f} سم)" for a, b, dep, _h, t in runs)
+        if w["id"] == "LIFT-C":
+            src = "كمرة 25×90 مفترضة"
+        for j, v in enumerate([w["no"], w["length_gross"], w["height"], src], 1):
+            c = s.cell(r, j, v); c.border = B
+        r += 1
+    r += 1
+    odd = [w for w in rows if w["family"] == "other"]
+    if odd:
+        s.cell(r, 1, "حوائط بسمك غير قياسي كما قُرئت من اللوحة (قطع قصيرة غالبًا عند التقاء حوائط)").font = Font(bold=True)
+        r += 1
+        for w in odd:
+            s.cell(r, 1, w["no"]); s.cell(r, 2, f"سمك {w.get('thickness')} م، طول {w['length_gross']:.2f} م، صافي {w['area_net']:.2f} م²")
+            r += 1
+    s.column_dimensions["A"].width = 12
+    s.column_dimensions["B"].width = 95
+    s.column_dimensions["C"].width = 12
+    s.column_dimensions["D"].width = 60
 
 
 def run(n, rerun=False):
