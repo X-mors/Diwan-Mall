@@ -611,7 +611,12 @@ def workbook(n, d, rows, meta, out_xlsx):
     s3.sheet_view.rightToLeft = True
     s3["A1"] = f"ملخص حصر محارة الدور {n}"
     s3["A1"].font = Font(bold=True, size=13)
-    row = 3
+    nsd = len(meta["shaft_doors"])
+    nded = sum(1 for x in meta["shaft_doors"] if x["face"])
+    s3["A2"] = (f"الدور {n} — عدد فتحات الدكت (باب خدمة 60×80): {nsd} فتحة؛ المخصوم منها من المحارة {nded} "
+                f"({nded * 0.48:.2f} م²)" + (f"، و{nsd - nded} تطل على حمام بلا محارة فلم تُخصم" if nsd - nded else ""))
+    s3["A2"].font = Font(bold=True, size=12, color="C00000")
+    row = 4
     for j, h in enumerate(["البند", "عدد الأوجه", "طول الأوجه (م)", "الإجمالي (م²)", "الخصومات (م²)", "الصافي (م²)"], 1):
         c = s3.cell(row, j, h)
         c.font = Font(bold=True)
