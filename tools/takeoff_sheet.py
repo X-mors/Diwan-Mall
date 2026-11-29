@@ -49,8 +49,24 @@ def _load(n):
     return d
 
 
+# Floor-specific drawing checks (reviewed against the structural sheet and the floors drawn the same way).
+# {FIX-1} is replaced by that wall's number in the takeoff.
+FLOOR_NOTES = {
+    8: [
+        "الركن الشمالي الشرقي (مكتب 3): الواجهة الشرقية مرسومة بخط واحد بين y 35.2 و37.6؛ هذا الطول كله داخل حائط القص "
+        "الإنشائي SW01 (0.45 × 2.30) فهو خرسانة لا مباني. المحسوب مباني هو الجزء 0.40 شماله فقط (0.83 م) — نفس نتيجة الدور 6.",
+        "الخط القصير داخل مكتب 4 (x≈5.75، y 35.5–37.7): هو الوجه الشرقي للعمود الإنشائي C01 (0.45 × 2.40) الموجود بالطبيعة، "
+        "وليس حائط مباني — غير محسوب.",
+        "الحائط رقم {FIX-1}: الجدار الشرقي لدكت الجنوب (x=9.54، 0.12 × 0.72) غير مرسوم في معماري الدور 8 (خطأ رسم: الدكت "
+        "ورمزه مرسومان والجدار موجود في الدورين 6 و7) — أُضيف مباني 2.16 م².",
+    ],
+}
+
+
 def _note(r):
     parts = []
+    if str(r["id"]).startswith("FIX-") and r.get("note"):
+        parts.append(r["note"])
     if r.get("shaft_doors"):
         parts.append(f"باب خدمة دكت 60×80 × {len(r['shaft_doors'])}")
     if r.get("ded_concrete"):
@@ -59,6 +75,41 @@ def _note(r):
         parts.append(f"{'شباك' if o['type'] == 'window' else 'باب' if o['type'] == 'door' else 'فتحة'} {o['width']:.2f} بالمعماري "
                      "مكانه عمود بالإنشائي (لم يُخصم مرتين)")
     return "؛ ".join(parts)
+
+
+def _src_ar(src, depth):
+    if src == "slab":
+        return f"بلاطة {depth * 100:.0f}"
+    if src.startswith("beam"):
+        return "كمرة " + src[5:].split(" (")[0].replace("x", "×")
+    if src.startswith("outside slab"):
+        return f"خارج حد البلاطة (عام {depth * 100:.0f})"
+    return src
+
+
+def height_details(n, rows):
+    """Per wall: where its masonry height comes from, along its length (structural ceiling of this floor).
+    Adds r['height_detail'] (Arabic text); a mismatch with the read_plan height is reported in the text."""
+    try:
+        import masonry_heights as mh
+        HW = mh.wall_heights(n, rows)
+    except Exception as e:  # structural not readable: keep the sheet without the column
+        print(f"F{n:02d}: height detail skipped ({e})")
+        return
+    for r in rows:
+        h = HW.get(r["id"])
+        if r["id"] == "LIFT-C":
+            r["height_detail"] = f"كمرة 25×90 مفترضة (غير مرسومة) ← {r['height']:.2f}"
+            continue
+        if not h:
+            continue
+        L = sum(b - a for a, b, *_ in h["runs"]) or 1e-9
+        k = r["length_gross"] / L
+        parts = [f"{(b - a) * k:.2f} م تحت {_src_ar(s, dd)} ← {hh:.2f}" for a, b, dd, hh, s in h["runs"] if (b - a) * k >= 0.005]
+        txt = "؛ ".join(parts) or f"{_src_ar(h['runs'][0][4], h['runs'][0][2])} ← {h['runs'][0][3]:.2f}"
+        if abs(h["H_mean"] - r["height"]) > 0.01:
+            txt += f" (تنبيه: متوسط {h['H_mean']:.2f} ≠ {r['height']:.2f})"
+        r["height_detail"] = txt
 
 
 def image(n, d, rows, out_png):
@@ -179,11 +230,12 @@ def workbook(n, d, rows, out_xlsx):
                 "خصم الخرسانة = طول الحائط داخل أعمدة/حوائط قص الإنشائي × الارتفاع؛ "
                 "باب خدمة 60×80 لكل دكت (شفت) يُخصم من الحائط المحيط به")
     ws["A2"].alignment = Alignment(wrap_text=True)
-    ws.merge_cells("A2:O2")
+    ws.merge_cells("A2:P2")
     ws.row_dimensions[2].height = 45
     cols = ["م", "رقم الحائط في القراءة", "السمك (م)", "النوع", "الطول الإجمالي (م)", "الارتفاع (م)",
             "المساحة الإجمالية (م²)", "خصم الأبواب (م²)", "خصم الشبابيك (م²)", "خصم فتحات بلا باب (م²)",
-            "خصم الخرسانة (م²)", "خصم أبواب الدكت 60×80 (م²)", "الصافي (م²)", "الفتحات", "ملاحظة"]
+            "خصم الخرسانة (م²)", "خصم أبواب الدكت 60×80 (م²)", "الصافي (م²)", "الفتحات", "ملاحظة",
+            "تفصيل الارتفاع (الطول تحت كل بلاطة/كمرة بالإنشائي ← الارتفاع)"]
     r0 = 4
     for j, c in enumerate(cols, 1):
         cell = ws.cell(r0, j, c)
@@ -201,7 +253,7 @@ def workbook(n, d, rows, out_xlsx):
                 r["ded_door"], r["ded_window"], r["ded_opening"], r["ded_concrete"], r.get("ded_shaft_door", 0.0), None, ops,
                 ("مباني بقرار المالك (الضلع الطويل لحرف C حول المصعد)"
                  + (f"؛ الارتفاع {r['height']:.2f} تحت كمرة 25×90 مفترضة (غير مرسومة بالإنشائي)" if r["height"] < 2.9 else ""))
-                if r["id"] == "LIFT-C" else _note(r)]
+                if r["id"] == "LIFT-C" else _note(r), r.get("height_detail")]
         for j, v in enumerate(vals, 1):
             c = ws.cell(rr, j, v)
             c.border = B
@@ -216,10 +268,10 @@ def workbook(n, d, rows, out_xlsx):
         c = ws.cell(rt, j, f"=SUM({L}{r0 + 1}:{L}{last})")
         c.number_format = "0.00"
         c.font = Font(bold=True)
-    for j in range(1, 16):
+    for j in range(1, 17):
         ws.cell(rt, j).fill = tot_fill
         ws.cell(rt, j).border = B
-    for j, w in enumerate([5, 12, 9, 13, 11, 9, 12, 11, 11, 11, 11, 11, 11, 26, 30], 1):
+    for j, w in enumerate([5, 12, 9, 13, 11, 9, 12, 11, 11, 11, 11, 11, 11, 26, 30, 48], 1):
         ws.column_dimensions[chr(64 + j)].width = w
     ws.freeze_panes = ws.cell(r0 + 1, 1)
 
@@ -271,7 +323,95 @@ def workbook(n, d, rows, out_xlsx):
     s2.column_dimensions["B"].width = 40
     s2.column_dimensions["C"].width = 18
     s2.column_dimensions["D"].width = 14
+    _assumptions_sheet(wb, n, d, rows, Font, hdr_fill, B)
     wb.save(out_xlsx)
+
+
+SRC_AR = {"slab": "بلاطة", "outside slab outline (general thickness)": "خارج حدود البلاطة المرسومة (سمك عام)"}
+
+
+def _assumptions_sheet(wb, n, d, rows, Font, hdr_fill, B):
+    """Sheet 3: the rules and assumptions behind the numbers, plus every wall whose height is not the plain 3.00."""
+    pre = d["preliminary"]
+    s = wb.create_sheet("افتراضات وملاحظات")
+    s.sheet_view.rightToLeft = True
+    s["A1"] = f"افتراضات وملاحظات حصر مباني الدور {n}"
+    s["A1"].font = Font(bold=True, size=13)
+    sill = d["params"].get("window_sill")
+    lines = [
+        "المسقط: المعماري للدور، الارتفاعات من السقف الإنشائي فوق الدور نفسه (بُني مطابقًا للإنشائي).",
+        "ارتفاع الدور 3.20 من وش بلاطة لوش بلاطة (صافي 3.00 تحت بلاطة 20 سم كما نُفذ).",
+        "ارتفاع المباني = 3.20 − عمق الخرسانة فوق الحائط: بلاطة 0.20 ← 3.00، بلاطة 0.35 ← 2.85، كمرة عمق 70 ← 2.50، كمرة عمق 90 ← 2.30. "
+        "الحائط الذي يمر تحت أكثر من عمق يُحسب ارتفاعه متوسطًا بالأطوال.",
+        "الأبواب: ارتفاع 2.30 وعرض الفتحة في المباني = عرض اللوحة + 5 سم.",
+        "شبابيك الخدمات 80×60 ← فتحة المباني 85×65.",
+        ("باقي الشبابيك: جلسة 1.00 مباني تحت الشباك (الدورين 2 و5 فقط)." if sill else
+         "باقي الشبابيك: فراغ بالارتفاع كله (لا مباني تحت الشباك في هذا الدور)."),
+        "الواجهات الزجاجية (كيرتن وول): لا مباني ولا دروة تحتها.",
+        f"أبواب الدكتات: باب خدمة 60×80 (0.48 م²) لكل دكت، عدد {pre.get('shaft_doors', {}).get('n_shafts', 0)} في هذا الدور، يُخصم من الحائط المحيط بالدكت.",
+        "أعمدة وحوائط القص والكور الخرساني بالإنشائي: يُخصم طول الحائط الواقع داخلها (حوائط القص 0.30 كما بالإنشائي).",
+        "عناصر tr الموجودة بالإنشائي خرسانة؛ الحائط عليها لا يُحسب إلا الجزء خارج العمود الإنشائي.",
+        "حائط واجهة المصعد تحت الكمرة 25×90: مباني لاحقًا (غير محسوب الآن). الضلع الطويل لحرف C حول المصعد: مباني، "
+        "ارتفاعه تحت كمرة 25×90 مفترضة (غير مرسومة بالإنشائي) — يحتاج تأكيد المالك.",
+        "خارج الحصر: الزرّاعات ودراوي الزرّاعات وتراسات الدور الثاني وبروزات البلاطات الديكورية.",
+        "الأطوال كما قُرئت من خطوط الحوائط بالمعماري؛ قطع قصيرة بسمك غير قياسي تُركت كما قرئت (قائمة أدناه).",
+    ]
+    num = {x["id"]: x["no"] for x in rows}
+    for t in FLOOR_NOTES.get(n, []):
+        for k, v in num.items():
+            t = t.replace("{" + str(k) + "}", str(v))
+        lines.append(t)
+    r = 3
+    for t in lines:
+        s.cell(r, 1, "•")
+        s.cell(r, 2, t)
+        r += 1
+    r += 1
+    mh = pre.get("masonry_heights", {})
+    s.cell(r, 1, "أطوال الحوائط حسب الارتفاع").font = Font(bold=True)
+    r += 1
+    for k, v in sorted((mh.get("length_by_height") or {}).items(), reverse=True):
+        s.cell(r, 2, f"ارتفاع {k} م"); s.cell(r, 3, v); r += 1
+    r += 1
+    recs = {w["id"]: w for w in d["walls"]["records"]}
+    s.cell(r, 1, "حوائط ارتفاعها أقل من 3.00 (السبب من الإنشائي)").font = Font(bold=True)
+    r += 1
+    for j, h in enumerate(["رقم الحائط", "الطول (م)", "الارتفاع (م)", "الخرسانة فوقه (الطول م ← العمق)"], 1):
+        c = s.cell(r, j, h); c.font = Font(bold=True); c.fill = hdr_fill; c.border = B
+    r += 1
+    for w in rows:
+        if w["height"] >= 2.995:
+            continue
+        runs = (recs.get(w["id"], {}) or {}).get("masonry_height_runs") or []
+        src = "، ".join(f"{b - a:.2f} ← {SRC_AR.get(t, t.replace('beam', 'كمرة'))} ({dep * 100:.0f} سم)" for a, b, dep, _h, t in runs)
+        if not src and w.get("height_detail"):
+            src = w["height_detail"]
+        if w["id"] == "LIFT-C":
+            src = "كمرة 25×90 مفترضة"
+            if w["height"] < 2.995:
+                src += f" (لو بلا كمرة يصبح 3.00: +{w['length_gross'] * (3.0 - w['height']):.2f} م²)"
+        for j, v in enumerate([w["no"], w["length_gross"], w["height"], src], 1):
+            c = s.cell(r, j, v); c.border = B
+        r += 1
+    r += 1
+    stubs = [w for w in rows if w["length_gross"] < 0.30]
+    if stubs:
+        s.cell(r, 1, "قطع حوائط قصيرة (< 0.30 م) عند التقاء الحوائط/أطراف الأعمدة، محسوبة كما رُسمت").font = Font(bold=True)
+        r += 1
+        s.cell(r, 2, f"{len(stubs)} قطع، إجمالي {sum(w['area_net'] for w in stubs):.2f} م² — الأرقام: "
+               + "، ".join(str(w["no"]) for w in stubs))
+        r += 2
+    odd = [w for w in rows if w["family"] == "other"]
+    if odd:
+        s.cell(r, 1, "حوائط بسمك غير قياسي كما قُرئت من اللوحة (قطع قصيرة غالبًا عند التقاء حوائط)").font = Font(bold=True)
+        r += 1
+        for w in odd:
+            s.cell(r, 1, w["no"]); s.cell(r, 2, f"سمك {w.get('thickness')} م، طول {w['length_gross']:.2f} م، صافي {w['area_net']:.2f} م²")
+            r += 1
+    s.column_dimensions["A"].width = 12
+    s.column_dimensions["B"].width = 95
+    s.column_dimensions["C"].width = 12
+    s.column_dimensions["D"].width = 60
 
 
 def run(n, rerun=False):
@@ -288,6 +428,7 @@ def run(n, rerun=False):
         raise SystemExit(f"F{n:02d}: per-wall total {tot} != floor total {ref}")
     OUT.mkdir(parents=True, exist_ok=True)
     png, xlsx = OUT / f"F{n:02d}_masonry.png", OUT / f"F{n:02d}_masonry.xlsx"
+    height_details(n, rows)
     image(n, d, rows, png)
     workbook(n, d, rows, xlsx)
     (OUT / f"F{n:02d}_masonry_order.json").write_text(
