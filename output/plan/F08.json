@@ -29,6 +29,7 @@
   "ceiling_plaster": false,
   "plaster_ded_corridor": 0.5,
   "lift_front_out": true,
+  "drawing_fixes": true,
   "lift_c_leg_masonry": true,
   "shaft_door": [
    0.6,
@@ -7610,6 +7611,33 @@
       "slab"
      ]
     ]
+   },
+   {
+    "id": "FIX-1",
+    "x1": 9.54,
+    "y1": 2.87,
+    "x2": 9.54,
+    "y2": 3.59,
+    "angle": 90.0,
+    "thickness": 0.12,
+    "family": "0.12",
+    "kind": "shaft",
+    "length_gross": 0.72,
+    "length_net": 0.72,
+    "openings_width": 0.0,
+    "needs_check": false,
+    "reason": "جدار الدكت الشرقي غير مرسوم في الدور 8 (خطأ رسم) - أُضيف مثل الدورين 6 و7",
+    "openings": [],
+    "masonry_height": 3.0,
+    "masonry_height_runs": [
+     [
+      0.0,
+      0.72,
+      0.2,
+      3.0,
+      "slab"
+     ]
+    ]
    }
   ]
  },
@@ -13788,17 +13816,17 @@
     "area_net": 4.44
    },
    "0.12|ALL": {
-    "n": 160,
-    "length_gross": 222.08,
-    "length_net": 189.62,
-    "area_gross": 655.83,
+    "n": 161,
+    "length_gross": 222.8,
+    "length_net": 190.34,
+    "area_gross": 657.99,
     "ded_door": 78.68,
     "ded_window": 0.0,
     "ded_opening": 0.0,
     "ded_concrete": 5.61,
     "ded_shaft_door": 5.76,
     "length_in_str_concrete": 1.94,
-    "area_net": 565.78
+    "area_net": 567.94
    },
    "0.12|exterior": {
     "n": 16,
@@ -13827,17 +13855,17 @@
     "area_net": 437.14
    },
    "0.12|shaft": {
-    "n": 52,
-    "length_gross": 33.48,
-    "length_net": 33.48,
-    "area_gross": 99.26,
+    "n": 53,
+    "length_gross": 34.2,
+    "length_net": 34.2,
+    "area_gross": 101.42,
     "ded_door": 0.0,
     "ded_window": 0.0,
     "ded_opening": 0.0,
     "ded_concrete": 0.23,
     "ded_shaft_door": 5.28,
     "length_in_str_concrete": 0.08,
-    "area_net": 93.75
+    "area_net": 95.91
    },
    "0.12|stair_lift": {
     "n": 3,
@@ -14061,17 +14089,17 @@
     "area_net": 2.33
    },
    "ALL|ALL": {
-    "n": 223,
-    "length_gross": 323.97,
-    "length_net": 246.29,
-    "area_gross": 944.68,
+    "n": 224,
+    "length_gross": 324.69,
+    "length_net": 247.01,
+    "area_gross": 946.84,
     "ded_door": 80.87,
     "ded_window": 123.78,
     "ded_opening": 0.0,
     "ded_concrete": 8.23,
     "ded_shaft_door": 6.72,
     "length_in_str_concrete": 2.93,
-    "area_net": 725.08
+    "area_net": 727.24
    },
    "ALL|exterior": {
     "n": 59,
@@ -14100,17 +14128,17 @@
     "area_net": 445.98
    },
    "ALL|shaft": {
-    "n": 59,
-    "length_gross": 39.96,
-    "length_net": 39.96,
-    "area_gross": 118.26,
+    "n": 60,
+    "length_gross": 40.68,
+    "length_net": 40.68,
+    "area_gross": 120.42,
     "ded_door": 0.0,
     "ded_window": 0.0,
     "ded_opening": 0.0,
     "ded_concrete": 0.23,
     "ded_shaft_door": 6.24,
     "length_in_str_concrete": 0.08,
-    "area_net": 111.79
+    "area_net": 113.95
    },
    "ALL|stair_lift": {
     "n": 7,
@@ -19861,6 +19889,29 @@
     "openings": [],
     "openings_in_concrete": [],
     "note": "long leg of the C lift core: masonry per owner 2026-11-27 (structural shows concrete); height 2.30 under an assumed beam 25x90 (not drawn in the structural)"
+   },
+   {
+    "id": "FIX-1",
+    "family": "0.12",
+    "kind": "shaft",
+    "thickness": 0.12,
+    "x1": 9.54,
+    "y1": 2.87,
+    "x2": 9.54,
+    "y2": 3.59,
+    "length_gross": 0.72,
+    "height": 3.0,
+    "area_gross": 2.16,
+    "ded_door": 0.0,
+    "ded_window": 0.0,
+    "ded_opening": 0.0,
+    "ded_concrete": 0.0,
+    "ded_shaft_door": 0.0,
+    "shaft_doors": [],
+    "area_net": 2.16,
+    "openings": [],
+    "openings_in_concrete": [],
+    "note": "جدار الدكت الشرقي غير مرسوم في الدور 8 (خطأ رسم) - أُضيف مثل الدورين 6 و7"
    }
   ],
   "shaft_doors": {
@@ -19997,32 +20048,32 @@
     "W88"
    ],
    "ALL|ALL": {
-    "n": 224,
-    "length_gross": 326.66,
-    "length_net": 248.99,
-    "area_gross": 952.77,
+    "n": 225,
+    "length_gross": 327.38,
+    "length_net": 249.71,
+    "area_gross": 954.93,
     "ded_door": 80.87,
     "ded_window": 123.78,
     "ded_opening": 0.0,
     "ded_concrete": 16.32,
     "ded_shaft_door": 0.0,
     "length_in_str_concrete": 5.63,
-    "area_net": 731.8
+    "area_net": 733.96
    }
   },
   "masonry_if_tr_were_masonry": {
    "ALL|ALL": {
-    "n": 230,
-    "length_gross": 331.24,
-    "length_net": 253.56,
-    "area_gross": 966.09,
+    "n": 231,
+    "length_gross": 331.96,
+    "length_net": 254.28,
+    "area_gross": 968.25,
     "ded_door": 80.87,
     "ded_window": 123.78,
     "ded_opening": 0.0,
     "ded_concrete": 29.5,
     "ded_shaft_door": 0.0,
     "length_in_str_concrete": 10.16,
-    "area_net": 731.94
+    "area_net": 734.1
    }
   },
   "masonry_excluded_on_tr": [
@@ -20141,8 +20192,8 @@
  },
  "timing_s": {
   "openings": 1.6,
-  "rooms": 1.7,
-  "walls": 0.8,
+  "rooms": 2.3,
+  "walls": 1.3,
   "structure": 1.3
  }
 }

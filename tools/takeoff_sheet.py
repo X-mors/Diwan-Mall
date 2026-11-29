@@ -49,8 +49,24 @@ def _load(n):
     return d
 
 
+# Floor-specific drawing checks (reviewed against the structural sheet and the floors drawn the same way).
+# {FIX-1} is replaced by that wall's number in the takeoff.
+FLOOR_NOTES = {
+    8: [
+        "الركن الشمالي الشرقي (مكتب 3): الواجهة الشرقية مرسومة بخط واحد بين y 35.2 و37.6؛ هذا الطول كله داخل حائط القص "
+        "الإنشائي SW01 (0.45 × 2.30) فهو خرسانة لا مباني. المحسوب مباني هو الجزء 0.40 شماله فقط (0.83 م) — نفس نتيجة الدور 6.",
+        "الخط القصير داخل مكتب 4 (x≈5.75، y 35.5–37.7): هو الوجه الشرقي للعمود الإنشائي C01 (0.45 × 2.40) الموجود بالطبيعة، "
+        "وليس حائط مباني — غير محسوب.",
+        "الحائط رقم {FIX-1}: الجدار الشرقي لدكت الجنوب (x=9.54، 0.12 × 0.72) غير مرسوم في معماري الدور 8 (خطأ رسم: الدكت "
+        "ورمزه مرسومان والجدار موجود في الدورين 6 و7) — أُضيف مباني 2.16 م².",
+    ],
+}
+
+
 def _note(r):
     parts = []
+    if str(r["id"]).startswith("FIX-") and r.get("note"):
+        parts.append(r["note"])
     if r.get("shaft_doors"):
         parts.append(f"باب خدمة دكت 60×80 × {len(r['shaft_doors'])}")
     if r.get("ded_concrete"):
@@ -340,6 +356,11 @@ def _assumptions_sheet(wb, n, d, rows, Font, hdr_fill, B):
         "خارج الحصر: الزرّاعات ودراوي الزرّاعات وتراسات الدور الثاني وبروزات البلاطات الديكورية.",
         "الأطوال كما قُرئت من خطوط الحوائط بالمعماري؛ قطع قصيرة بسمك غير قياسي تُركت كما قرئت (قائمة أدناه).",
     ]
+    num = {x["id"]: x["no"] for x in rows}
+    for t in FLOOR_NOTES.get(n, []):
+        for k, v in num.items():
+            t = t.replace("{" + str(k) + "}", str(v))
+        lines.append(t)
     r = 3
     for t in lines:
         s.cell(r, 1, "•")
