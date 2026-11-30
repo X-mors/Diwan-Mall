@@ -1,0 +1,69 @@
+{
+ "params": {
+  "storey": 3.2,
+  "slab": 0.2,
+  "beam": 0.0,
+  "door_h": 2.3,
+  "door_extra_w": 0.05,
+  "svc_window": [
+   0.8,
+   0.6
+  ],
+  "svc_extra": 0.05,
+  "plaster_ded_room": 0.1,
+  "ceiling_plaster": false,
+  "plaster_ded_corridor": 0.5,
+  "lift_front_out": true,
+  "drawing_fixes": true,
+  "lift_c_leg_masonry": true,
+  "shaft_door": [
+   0.6,
+   0.8
+  ],
+  "lift_c_leg_beam": 0.9,
+  "window_sill": 0.0,
+  "sill_floors": [
+   2,
+   5
+  ],
+  "sill_on_those": 1.0,
+  "window_h": null,
+  "opening_h": null,
+  "plaster_h": null,
+  "facade_h": null,
+  "tr_partial": true,
+  "tr_concrete": true,
+  "str_concrete": true,
+  "heights": "structural",
+  "masonry_height": 3.0,
+  "window_height_used": 3.0,
+  "opening_height_used": 2.3,
+  "plaster_height_used": 3.0,
+  "facade_height_used": 3.2
+ },
+ "floors": {
+  "F08": {
+   "level": 28.1,
+   "walls_n": 230,
+   "walls_gross": 330.64,
+   "walls_net": 250.54,
+   "net_0.12": 189.62,
+   "net_0.25": 48.35,
+   "doors": 36,
+   "doors_width": 33.4,
+   "windows_masonry": 23,
+   "windows_masonry_width": 43.775,
+   "rooms": 52,
+   "net_indoor_area": 559.885,
+   "ceiling_area": 545.433,
+   "gross_floor_area": 634.06,
+   "concrete_model_space": 17,
+   "concrete_tr_only": 7,
+   "concrete_interior_faces_m": 83.72,
+   "masonry_net_m2_prelim": 727.24,
+   "plaster_internal_m2_prelim": 1213.07,
+   "external_m2_prelim": 223.7,
+   "conflicts": 9
+  }
+ }
+}
