@@ -793,10 +793,10 @@ def summary_card(n, out_png=None):
 body{{font-family:'DejaVu Sans',sans-serif;margin:0;padding:28px 34px;background:#fff;color:#1d2733;width:1180px}}
 h1{{font-size:28px;margin:0 0 4px}} .sub1{{color:#555;font-size:15px;margin-bottom:18px}}
 .cards{{display:flex;gap:14px;margin-bottom:18px}} .card{{flex:1;border:1px solid #d5dce4;border-radius:10px;padding:12px 16px}}
-.card b{{display:block;font-size:26px;margin-top:4px}} .card.main{{background:#1f5fbf;color:#fff;border-color:#1f5fbf}}
-table{{border-collapse:collapse;width:100%;font-size:16px}} th{{background:#e8eef6;padding:9px 6px;border:1px solid #c9d3de;font-size:14.5px}}
-td{{padding:8px 6px;border:1px solid #d5dce4;text-align:center;direction:ltr}} td.l{{text-align:right;direction:rtl;font-weight:bold}}
-td.net{{font-weight:bold;background:#f3f8ee}} tr.sub td{{background:#fff7e0;font-weight:bold}} tr.tot td{{background:#1f5fbf;color:#fff;font-weight:bold;font-size:17px}}
+.card b{{display:block;font-size:26px;margin-top:4px}} .card.main{{background:#1f4e79;color:#fff;border-color:#1f4e79}}
+table{{border-collapse:collapse;width:100%;font-size:16px}} th{{background:#1f4e79;color:#fff;padding:9px 6px;border:1px solid #1f4e79;font-size:14.5px}}
+td{{padding:8px 6px;border:1px solid #d5dce4;text-align:center;direction:ltr}} td.l{{text-align:right;direction:rtl;font-weight:bold;background:#f4f7fb}}
+td.net{{font-weight:bold;background:#f3f8ee}} tr.sub td{{background:#e3ecf7;font-weight:bold}} tr.tot td{{background:#1f4e79;color:#fff;font-weight:bold;font-size:17px}}
 ul{{font-size:14px;color:#333;margin:16px 0 0;padding-right:20px;line-height:1.7}}
 </style></head><body>
 <h1>حصر المحارة — الدور {n} (منسوب {js['meta']['level']:+.2f})</h1>
