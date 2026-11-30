@@ -37,9 +37,10 @@ pitfalls, open questions). Findings per topic are in `docs/findings/`.
   Lift core: the front wall under beam 25x90 is masonry LATER (out now); the long leg of the C core is MASONRY (`lift_core_rules`), height 2.30 under an ASSUMED beam 25x90 (`Params.lift_c_leg_beam`, not drawn in the structural; owner to confirm).
 - 2026-11-27: every shaft/duct (rooms category `shaft`) has a service door 60x80 not drawn: deduct 0.48 m2 per duct per floor from
   masonry (its wall, `Params.shaft_door`), plaster and paint (`plaster.shaft_doors_m2`).
-- 2026-11-30: facade piers between windows are CONCRETE columns (structural slab edge wraps them; detected as bumps of the
-  architectural `try` facade outline, floors 9-11: `read_plan.facade_pier_zones`, `Params.facade_piers`); 0.40/0.50 stubs
-  <= 0.60 m touching a structural column/shear wall are concrete (`Params.concrete_stubs`). ALWAYS check facade walls against the structural.
+- 2026-11-30 (final, owner answers on the F08 and F09 shots): facade piers between windows are MASONRY, even where the structural
+  slab edge wraps them; only a column actually DRAWN in the structural is concrete (the rest of that pier is masonry).
+  0.40/0.50 stubs next to shear walls/columns are masonry piers too. So `Params.facade_piers = False`, `Params.concrete_stubs = False`
+  (the detectors stay available). Columns drawn on structural layers `try` / `col-g` ARE concrete (str_slabs). ALWAYS check facade walls against the structural.
   Floor 8 (owner 2026-11-30): the east-facade piers where only the structural SLAB EDGE wraps them are MASONRY; only a drawn
   structural column is concrete (rest of that pier masonry). West-facade bumps on floor 8 = masonry. `slab_edge_pier_zones` is not applied.
 - The owner speaks in ACTUAL floor numbers (8, 9, 10, 11): never use the structural sheet names in replies.
