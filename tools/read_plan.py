@@ -129,6 +129,10 @@ class Params:
     facade_h: float | None = None     # external face height per storey: None -> storey
     tr_partial: bool = True           # owner 2026-11-27: wall on a tr element = masonry minus the part inside the column
     tr_concrete: bool = True          # ETABS 'tr'-block elements are real concrete (owner, 2026-11-26: all 7 are in the structural)
+    facade_piers: bool = True         # owner 2026-11-30: the piers between the windows on the facades are CONCRETE columns
+                                      # (the structural slab edge wraps them, no column drawn) -> facade_pier_zones()
+    concrete_stubs: bool = True       # owner 2026-11-30: 0.40/0.50 wall stubs (<= 0.60 m) touching a structural column /
+                                      # shear wall are its concrete continuation, not masonry
     str_concrete: bool = True         # deduct wall lengths running inside STRUCTURAL columns/cores missing or thinner in the
                                       # architectural plan (owner, 2026-11-26: the structural is what was built)
     heights: str = "structural"       # masonry height per wall: "structural" = 3.20 - concrete depth above it
@@ -326,6 +330,77 @@ def is_service_window(width, P):
     return abs(width - P.svc_window[0]) <= 0.03
 
 
+def facade_pier_zones(floor_no, depth=0.27):
+    """Owner 2026-11-30 ("اعمدة موجودة بالاخص على الواجهات ... حسبتها مباني"): the piers between the windows are concrete
+    columns.  The structural sheets do not draw them as columns but their slab edge wraps them; the architectural facade
+    outline (closed polyline on layer `try`, floors 9-11) draws each one as a small PROTRUSION: a short step out
+    (0.04-0.40 m), a face 0.25-1.40 m long, a step back (or a corner).  Each protrusion -> a zone `depth` deep behind its
+    face (the 0.25 facade wall + 2 cm).  Returns [{"poly": shapely Polygon (local frame), "face": m, "centre": (x, y)}]."""
+    import math as _m
+    from diwan_common import floor_entities, is_try_outline
+    from shapely.geometry import Point, Polygon
+    fl = get_floor(floor_no)
+    out = []
+    for e in floor_entities(fl, layers="try", types="LWPOLYLINE"):
+        pts = [fl.to_local(p[0], p[1]) for p in e.get_points("xy")]
+        if not is_try_outline(pts):
+            continue
+        Pg = Polygon(pts).buffer(0)
+        if Pg.is_empty or Pg.area > 1500:
+            continue
+        q = [pts[0]]
+        for p in pts[1:]:
+            if _m.dist(p, q[-1]) > 0.005:
+                q.append(p)
+        if _m.dist(q[0], q[-1]) < 0.005:
+            q = q[:-1]
+        n = len(q)
+        for i in range(n):
+            a, b, c, d = q[i], q[(i + 1) % n], q[(i + 2) % n], q[(i + 3) % n]
+            e1, e2, e3 = (b[0] - a[0], b[1] - a[1]), (c[0] - b[0], c[1] - b[1]), (d[0] - c[0], d[1] - c[1])
+            l1, l2, l3 = (_m.hypot(*v) for v in (e1, e2, e3))
+            if not 0.25 <= l2 <= 1.40:
+                continue
+            s1, s3 = 0.04 <= l1 <= 0.40, 0.04 <= l3 <= 0.40
+            if not ((s1 and l3 <= 3.5) or (s3 and l1 <= 3.5)):
+                continue
+            u1, u2, u3 = (e1[0] / l1, e1[1] / l1), (e2[0] / l2, e2[1] / l2), (e3[0] / l3, e3[1] / l3)
+            if abs(u1[0] * u3[0] + u1[1] * u3[1]) < 0.95 or abs(u1[0] * u2[0] + u1[1] * u2[1]) > 0.35:
+                continue
+            m = ((b[0] + c[0]) / 2, (b[1] + c[1]) / 2)
+            nr = (u2[1], -u2[0])
+            if Pg.contains(Point(m[0] + nr[0] * 0.02, m[1] + nr[1] * 0.02)):
+                nr = (-nr[0], -nr[1])                       # outward normal of the face
+            if not ((s1 and e1[0] * nr[0] + e1[1] * nr[1] > 0.03) or (s3 and e3[0] * nr[0] + e3[1] * nr[1] < -0.03)):
+                continue                                    # a recess (glass set back), not a pier
+            poly = Polygon([b, c, (c[0] - nr[0] * depth, c[1] - nr[1] * depth), (b[0] - nr[0] * depth, b[1] - nr[1] * depth)])
+            out.append({"poly": poly, "face": round(l2, 3), "centre": (round(float(m[0]), 3), round(float(m[1]), 3))})
+    return out
+
+
+def solid_length_in(w, zones, P):
+    """Length of the wall's centre line inside `zones` that is SOLID (door / window / opening spans with their masonry
+    widening removed), so a pier deduction never overlaps a window deduction."""
+    from shapely.geometry import LineString
+    from shapely.ops import substring, unary_union
+    L = LineString([(w["x1"], w["y1"]), (w["x2"], w["y2"])])
+    Lw = L.length
+    if Lw < 1e-6:
+        return 0.0
+    ux, uy = (w["x2"] - w["x1"]) / Lw, (w["y2"] - w["y1"]) / Lw
+    gaps = []
+    for o in w.get("openings") or []:
+        if not o.get("at"):
+            continue
+        t = (o["at"][0] - w["x1"]) * ux + (o["at"][1] - w["y1"]) * uy
+        extra = P.door_extra_w if o["type"] == "door" else (P.svc_extra if is_service_window(o["width"], P) else 0.0)
+        a, b = max(0.0, t - (o["width"] + extra) / 2), min(Lw, t + (o["width"] + extra) / 2)
+        if b > a:
+            gaps.append(substring(L, a, b))
+    solid = L.difference(unary_union(gaps).buffer(1e-6)) if gaps else L
+    return solid.intersection(unary_union(zones)).length
+
+
 def shaft_door_walls(rooms, walls, exclude_ids, P):
     """Owner 2026-11-27: each shaft/duct (rooms category 'shaft') has a service door P.shaft_door (60x80) not drawn in
     the plans.  Assign it to the counted masonry wall running along the shaft's bbox side with the longest overlap.
@@ -387,7 +462,8 @@ def masonry_estimate(walls, P, exclude_ids=(), HW=None, conc_len=None, rows=None
         if nsd:
             ded["shaft_door"] = nsd * P.shaft_door[0] * min(P.shaft_door[1], H)
         lc = min((conc_len or {}).get(w["id"], 0.0), g)
-        ded["concrete"] = lc * H
+        # never deduct more concrete than is left after the openings (a pier between two windows: rounding of heights)
+        ded["concrete"] = max(0.0, min(lc * H, g * H - sum(v for k, v in ded.items() if k != "concrete")))
         gross_a = g * H
         net_a = gross_a - sum(ded.values())
         if rows is not None:
@@ -726,6 +802,34 @@ def merge_floor(b, P: Params):
     if P.str_concrete and HW:
         import masonry_heights as mh
         conc_len = mh.concrete_overlap(HW, walls)
+    # owner 2026-11-30: facade piers between the windows and thick stubs at columns / shear walls are concrete
+    pier_len, piers, stubs = {}, [], []
+    if P.facade_piers and b.get("floor_no"):
+        piers = facade_pier_zones(b["floor_no"])
+        if piers:
+            zones = [z["poly"] for z in piers]
+            if HW and HW.get("_plan"):       # only the part of a pier NOT already a structural column (no double deduction)
+                from shapely.affinity import translate
+                from shapely.ops import unary_union
+                sdx, sdy = HW["_shift"]
+                Us = unary_union([translate(c["_poly"], -sdx, -sdy) for c in HW["_plan"]["columns"]])
+                zones = [zz.difference(Us) for zz in zones]
+            for w in walls:
+                ln = solid_length_in(w, zones, P)
+                if ln > 0.03:
+                    pier_len[w["id"]] = round(ln, 3)
+                    conc_len[w["id"]] = round(min(w["length_gross"], conc_len.get(w["id"], 0.0) + ln), 3)
+    if P.concrete_stubs and HW and HW.get("_plan"):
+        from shapely.affinity import translate
+        from shapely.geometry import LineString
+        from shapely.ops import unary_union
+        sdx, sdy = HW["_shift"]
+        U = unary_union([translate(c["_poly"], -sdx, -sdy) for c in HW["_plan"]["columns"]])
+        for w in walls:
+            if (w.get("thickness") or 0) >= 0.38 and w["length_gross"] <= 0.60 and \
+                    LineString([(w["x1"], w["y1"]), (w["x2"], w["y2"])]).distance(U) <= 0.05:
+                stubs.append(w["id"])
+                conc_len[w["id"]] = w["length_gross"]
     # walls on tr elements (owner 2026-11-27, F06 NE corner): the wall is masonry, only the part inside the structural
     # column/shear wall is concrete -> deduct that length (conc_len) instead of dropping the whole wall.  A wall whose
     # tr element is not found in the structural stays excluded.
@@ -956,6 +1060,10 @@ def merge_floor(b, P: Params):
             "masonry_if_tr_were_masonry": {"ALL|ALL": mas_tr_masonry.get("ALL|ALL")},
             "masonry_excluded_on_tr": on_tr if P.tr_concrete else [],
             "masonry_length_in_structural_concrete": {k: v for k, v in sorted(conc_len.items())},
+            "facade_piers": [{"face": z["face"], "centre": list(z["centre"]),
+                              "poly": [[round(x, 3), round(y, 3)] for x, y in z["poly"].exterior.coords]} for z in piers],
+            "masonry_length_in_facade_piers": {k: v for k, v in sorted(pier_len.items())},
+            "concrete_stubs": stubs,
             "plaster": pla,
         },
         "timing_s": b.get("timing_s"),

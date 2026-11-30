@@ -70,7 +70,12 @@ def _note(r):
     if r.get("shaft_doors"):
         parts.append(f"باب خدمة دكت 60×80 × {len(r['shaft_doors'])}")
     if r.get("ded_concrete"):
-        parts.append(f"خُصم {r['ded_concrete'] / (r['height'] or 1):.2f} م طول داخل عمود/حائط خرساني بالإنشائي")
+        tot = r["ded_concrete"] / (r["height"] or 1)
+        pl = min(r.get("_pier_len", 0.0), tot)
+        if tot - pl > 0.01:
+            parts.append(f"خُصم {tot - pl:.2f} م طول داخل عمود/حائط خرساني بالإنشائي")
+        if pl > 0.01:
+            parts.append(f"خُصم {pl:.2f} م طول عمود واجهة (بروز بين الشبابيك)")
     for o in r.get("openings_in_concrete") or []:
         parts.append(f"{'شباك' if o['type'] == 'window' else 'باب' if o['type'] == 'door' else 'فتحة'} {o['width']:.2f} بالمعماري "
                      "مكانه عمود بالإنشائي (لم يُخصم مرتين)")
@@ -150,6 +155,9 @@ def image(n, d, rows, out_png):
                 ax.add_patch(MPoly(xy, closed=True, fc="#9b59b6", ec="#6c3483", alpha=0.35, hatch="////", lw=0.6, zorder=7))
     except Exception as e:  # structural not available -> plan without columns
         print("structural columns not drawn:", e)
+    from matplotlib.patches import Polygon as _MP
+    for zp in pre.get("facade_piers") or []:
+        ax.add_patch(_MP(zp["poly"], closed=True, fc="#e53935", ec="#b71c1c", alpha=0.45, hatch="xxx", lw=0.6, zorder=7))
     ex = pre.get("masonry_excluded", {})
     exl = [(i, "on concrete") for i in ex.get("on_concrete", [])] + [(i, "on tr concrete") for i in ex.get("on_tr", [])] + \
           [(i, "inside structural concrete") for i in ex.get("in_structural_concrete", [])] + \
@@ -198,6 +206,8 @@ def image(n, d, rows, out_png):
     hs.append(Line2D([0], [0], color="#00bcd4", lw=1, ls=":", label="window opening"))
     from matplotlib.patches import Patch
     hs.append(Patch(fc="#9b59b6", ec="#6c3483", alpha=0.35, hatch="////", label="structural concrete (deducted from the wall)"))
+    if pre.get("facade_piers"):
+        hs.append(Patch(fc="#e53935", ec="#b71c1c", alpha=0.45, hatch="xxx", label="facade column / pier (concrete, deducted)"))
     hs.append(Line2D([0], [0], marker="s", ms=7, mfc="#ff9800", mec="black", lw=0, label="duct service door 60x80 (deducted)"))
     hs.append(Line2D([0], [0], color="#555555", lw=2.5, ls=(0, (2, 1.5)), label="NOT counted (concrete / lift front later)"))
     ax.legend(handles=hs, loc="upper left", bbox_to_anchor=(1.01, 1.0), fontsize=11, frameon=False)
@@ -381,7 +391,7 @@ def workbook(n, d, rows, out_xlsx):
     row += 1
     recs = {w["id"]: w for w in d["walls"]["records"]}
     for key, lab in (("on_concrete", "على خرسانة المسقط"), ("on_tr", "على عنصر خرسانة tr"),
-                     ("in_structural_concrete", "داخل عمود/حائط قص/كور خرساني بالإنشائي (مثل الكور Z)"),
+                     ("in_structural_concrete", "خرسانة: داخل عمود/حائط قص/كور بالإنشائي، أو عمود واجهة، أو امتداد عمود/حائط قص بسمك 40–50"),
                      ("lift_front_later", "حائط واجهة المصعد تحت الكمرة — مباني لاحقًا (المالك)")):
         for wid in ex.get(key, []):
             w = recs.get(wid, {})
@@ -537,8 +547,10 @@ def run(n, rerun=False):
     d = _load(n)
     pre = d["preliminary"]
     rows = _order([dict(r) for r in pre["masonry_walls"]])
+    pier_len = pre.get("masonry_length_in_facade_piers") or {}
     for i, r in enumerate(rows, 1):
         r["no"] = i
+        r["_pier_len"] = pier_len.get(r["id"], 0.0)
     tot = round(sum(r["area_net"] for r in rows), 2)
     ref = pre["masonry"]["ALL|ALL"]["area_net"]
     if abs(tot - ref) > 0.05:
