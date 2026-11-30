@@ -131,7 +131,7 @@ class Params:
     tr_concrete: bool = True          # ETABS 'tr'-block elements are real concrete (owner, 2026-11-26: all 7 are in the structural)
     facade_piers: bool = True         # owner 2026-11-30: the piers between the windows on the facades are CONCRETE columns
                                       # (the structural slab edge wraps them, no column drawn) -> facade_pier_zones()
-    concrete_stubs: bool = True       # owner 2026-11-30: 0.40/0.50 wall stubs (<= 0.60 m) touching a structural column /
+    concrete_stubs: bool = False      # owner 2026-11-30 (2nd answer, F09 markup): stubs next to columns are MASONRY piers. Was: 0.40/0.50 wall stubs (<= 0.60 m) touching a structural column /
                                       # shear wall are its concrete continuation, not masonry
     str_concrete: bool = True         # deduct wall lengths running inside STRUCTURAL columns/cores missing or thinner in the
                                       # architectural plan (owner, 2026-11-26: the structural is what was built)
