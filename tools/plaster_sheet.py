@@ -90,7 +90,7 @@ class Tagger:
     """Tags a boundary sample with what it runs along (same rule as rooms.boundary_breakdown) and resolves the
     opening it is: door / door in glazing / assembly / lift opening / masonry window / service window / glass."""
 
-    def __init__(self, rr, d, P, lift_front_lines):
+    def __init__(self, rr, d, P, lift_front_lines, conc=None):
         import rooms as rmm
         from shapely.geometry import LineString, Point
         from shapely.strtree import STRtree
@@ -108,6 +108,7 @@ class Tagger:
                 self.win_geo.append((w, g))
         self.asm_geo = [(a, LineString(a["ends"])) for a in op.get("assemblies", []) if a.get("ends")]
         self.lift_front = lift_front_lines
+        self.conc_b = conc.boundary if conc is not None else None
 
     @staticmethod
     def _wgeom(w):
@@ -145,6 +146,8 @@ class Tagger:
         """-> (cls, ref): cls in solid / conc / door / asm / open / win / svc / glass / liftfront / none."""
         k, ref = self.kind(m)
         pt = self.Point(m)
+        if self.conc_b is not None and self.conc_b.distance(pt) <= 0.03 and k != "opening":
+            return "conc", "STR"          # face of a structural column / shear wall / core (concrete)
         if k in SOLID:
             if internal_corridor and any(g.distance(pt) <= tol for g, tol in self.lift_front):
                 return "liftfront", None
@@ -291,7 +294,36 @@ def build(n):
         w = recs.get(wid)
         if w:
             lf.append((LineString([(w["x1"], w["y1"]), (w["x2"], w["y2"])]), (w.get("thickness") or 0.3) / 2 + 0.06))
-    T = Tagger(rr, d, P, lf)
+    # structural columns / shear walls / cores of this floor (owner: only what is DRAWN in the structural is concrete,
+    # and it exists on site even where the architectural does not draw it): cut them out of the rooms, so a column
+    # standing into a room adds its own plastered faces, and tag every face sample on them as concrete
+    conc = None
+    if HW:
+        from shapely.affinity import translate
+        from shapely.ops import unary_union
+        dx, dy = HW["_shift"]
+        cg = [translate(c["_poly"], -dx, -dy) for c in HW["_plan"]["columns"]]
+        leg = next((w for w in d["preliminary"].get("masonry_walls", []) if w["id"] == "LIFT-C"), None)
+        if cg:
+            conc = unary_union(cg)
+            if leg:      # long leg of the lift C core = masonry (owner)
+                conc = conc.difference(LineString([(leg["x1"], leg["y1"]), (leg["x2"], leg["y2"])])
+                                       .buffer((leg.get("thickness") or 0.3) / 2 + 0.02, cap_style=2))
+    str_cut = {}
+    if conc is not None:
+        for rid, pg in list(polys.items()):
+            r = rj.get(rid)
+            if r is None or not r.get("indoor") or not pg.intersects(conc):
+                continue
+            a = pg.intersection(conc).area
+            if a < 0.005:
+                continue
+            q = pg.difference(conc).buffer(-0.005, join_style=2).buffer(0.005, join_style=2)
+            if q.geom_type != "Polygon":
+                q = max(q.geoms, key=lambda g: g.area)
+            polys[rid] = q
+            str_cut[rid] = round(a, 3)
+    T = Tagger(rr, d, P, lf, conc)
     win_w = {w["id"]: w["width"] for w in d["openings"]["windows"]}
     sill = P.window_sill if n in P.sill_floors else 0.0
     if n in P.sill_floors and not sill:
@@ -462,7 +494,7 @@ def build(n):
                      "note": "؛ ".join(notes), "x1": f["p0"][0], "y1": f["p0"][1], "x2": f["p1"][0], "y2": f["p1"][1],
                      "lab": f["lab"], "pts": f["pts"], "nrm": f["nrm"]})
     meta = {"floor": d["floor"], "level": d["level"], "params": d["params"], "sill": sill,
-            "rooms": room_info, "not_plastered_m": {k: round(v, 2) for k, v in notplast.items() if v >= 0.01},
+            "rooms": room_info, "structural_cut_m2": str_cut, "_conc": conc, "not_plastered_m": {k: round(v, 2) for k, v in notplast.items() if v >= 0.01},
             "shaft_doors": [{"shaft": s["shaft"], "face": s["face"]["no"] if s["face"] else None, "note": s["note"]}
                             for s in sd_log],
             "read_plan_prelim": {k: d["preliminary"]["plaster"].get(k) for k in
@@ -498,6 +530,11 @@ def image(n, d, rows, meta, rr, out_png):
         for gg in getattr(pg, "geoms", [pg]):
             ax.add_patch(MPoly(list(gg.exterior.coords), closed=True, fc=fc, ec="none", alpha=0.6, zorder=1,
                                hatch="xx" if grp in ("none", "skip") else None))
+    cg = meta.get("_conc")
+    for gg in (getattr(cg, "geoms", [cg]) if cg is not None else []):
+        if gg.geom_type == "Polygon":
+            ax.add_patch(MPoly(list(gg.exterior.coords), closed=True, fc="#9b59b6", ec="#6c3483", alpha=0.35, hatch="////",
+                               lw=0.6, zorder=3))
     for r in rows:
         col = COL[r["group"]]
         nx, ny = r["nrm"]
@@ -516,6 +553,7 @@ def image(n, d, rows, meta, rr, out_png):
           Line2D([0], [0], color=COL["corridor"], lw=3, label="internal face: corridor / lift lobby (0.10 .. slab - 0.40)"),
           Line2D([0], [0], color=COL["external"], lw=3, label="facade face E1.. (full storey 3.20)"),
           Patch(fc=fill["none"], hatch="xx", label="bathroom / lift shaft / duct: NOT plastered"),
+          Patch(fc="#9b59b6", ec="#6c3483", alpha=0.35, hatch="////", label="structural column / shear wall (its faces are plastered)"),
           Line2D([0], [0], marker="s", ms=7, mfc="#ff9800", mec="black", lw=0, label="duct service door 60x80 (deducted)"),
           Line2D([0], [0], marker="s", ms=7, mfc="#bbbbbb", mec="black", lw=0, label="duct door on an unplastered room")]
     ax.legend(handles=hs, loc="upper left", bbox_to_anchor=(1.01, 1.0), fontsize=11, frameon=False)
@@ -714,7 +752,9 @@ def workbook(n, d, rows, meta, out_xlsx):
               "بئر المصعد والدكتات بلا محارة من الداخل.",
               "ارتفاع المحارة في كل غرفة = صافي الارتفاع تحت البلاطة في منتصف الغرفة (لا يتبع الكمرات فوق الحوائط).",
               "منطقة \"Waiting For The Update\" محسوبة كما هي مرسومة (قرار المالك)؛ التراسات وأحواض الزرع ودرواتها خارج الحصر.",
-              "أوجه الحوائط المطلة على التراسات وأحواض الزرع محسوبة واجهة خارجية."):
+              "أوجه الحوائط المطلة على التراسات وأحواض الزرع محسوبة واجهة خارجية.",
+              "الأعمدة وحوائط القص المرسومة في الإنشائي (كل الطبقات: Etabs-col و try و col-g) موجودة بالموقع: مقطوعة من الغرف "
+              "وأوجهها محسوبة محارة (عمود \"منه خرسانة\")؛ شباك/باب مرسوم مكان عمود إنشائي لا يُخصم. الدعامات بين الشبابيك مباني."):
         s3.cell(row, 1, "• " + t)
         row += 1
     row += 1
@@ -750,7 +790,7 @@ def run(n):
     te = round(sum(r["net"] for r in rows if r["group"] == "external"), 2)
     js = {"floor": d["floor"], "internal_net_m2": ti, "external_net_m2": te, "total_m2": round(ti + te, 2),
           "faces": [{k: r[k] for k in keep} for r in rows],
-          "meta": {k: v for k, v in meta.items() if k != "params"}}
+          "meta": {k: v for k, v in meta.items() if k != "params" and not k.startswith("_")}}
     (OUT / f"F{n:02d}_plaster.json").write_text(json.dumps(js, ensure_ascii=False, indent=1), encoding="utf-8")
     try:
         summary_card(n)
@@ -812,6 +852,7 @@ ul{{font-size:14px;color:#333;margin:16px 0 0;padding-right:20px;line-height:1.7
 <li>ارتفاع المحارة = صافي الارتفاع تحت البلاطة − 10 سم من أسفل (مكاتب وغرف وسلالم)، و− 50 سم في الطرقة وبهو المصعد (سقف معلق).</li>
 <li>الحمامات بدون محارة داخلية، ولا توجد محارة أسقف؛ الحائط الستائري والزجاج بالارتفاع الكامل غير محسوب.</li>
 <li>الأبواب بارتفاع 2.30؛ {"الشبابيك بجلسة %.2f م" % p if p else "الشبابيك بالارتفاع الكامل"}؛ شبابيك الخدمة 0.80×0.60؛ الواجهات بارتفاع الدور 3.20.</li>
+<li>الأعمدة وحوائط القص المرسومة في الإنشائي محسوبة بأوجهها (منها {sum(f['conc_len'] for f in F):,.1f} م ط أوجه خرسانة)، ولا يُخصم شباك أو باب مرسوم مكان عمود إنشائي.</li>
 <li>باب خدمة 60×80 لكل دكت: {len(sd)} فتحة، المخصوم منها {nded} ({nded * 0.48:.2f} م²).</li>
 </ul></body></html>"""
     out_png = out_png or OUT / f"F{n:02d}_plaster_summary.png"
