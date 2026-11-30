@@ -40,6 +40,8 @@ pitfalls, open questions). Findings per topic are in `docs/findings/`.
 - 2026-11-30: facade piers between windows are CONCRETE columns (structural slab edge wraps them; detected as bumps of the
   architectural `try` facade outline, floors 9-11: `read_plan.facade_pier_zones`, `Params.facade_piers`); 0.40/0.50 stubs
   <= 0.60 m touching a structural column/shear wall are concrete (`Params.concrete_stubs`). ALWAYS check facade walls against the structural.
+  Floor 8 (owner 2026-11-30): the east-facade piers where only the structural SLAB EDGE wraps them are MASONRY; only a drawn
+  structural column is concrete (rest of that pier masonry). West-facade bumps on floor 8 = masonry. `slab_edge_pier_zones` is not applied.
 - The owner speaks in ACTUAL floor numbers (8, 9, 10, 11): never use the structural sheet names in replies.
 - When asking the owner a question, attach a screenshot of the drawing (`tools/snap.py`, images in `output/questions/`).
 
