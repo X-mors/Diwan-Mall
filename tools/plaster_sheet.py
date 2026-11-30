@@ -752,9 +752,86 @@ def run(n):
           "faces": [{k: r[k] for k in keep} for r in rows],
           "meta": {k: v for k, v in meta.items() if k != "params"}}
     (OUT / f"F{n:02d}_plaster.json").write_text(json.dumps(js, ensure_ascii=False, indent=1), encoding="utf-8")
+    try:
+        summary_card(n)
+    except Exception as e:  # no browser: the Excel / plan are still written
+        print("summary image not written:", e)
     print(f"F{n:02d}: {sum(1 for r in rows if r['group'] != 'external')} internal faces {ti} m2, "
           f"{sum(1 for r in rows if r['group'] == 'external')} facade faces {te} m2 -> {png.name}, {xlsx.name}")
     return png, xlsx
+
+
+def summary_card(n, out_png=None):
+    """One-page Arabic summary image of the plaster takeoff (for the contractor): gross, door / window / other / duct-door
+    deductions and net per space type, interior + facades.  Reads output/takeoff/Fnn_plaster.json; rendered with
+    the pre-installed Chromium (Playwright) so the Arabic text is shaped correctly."""
+    js = json.loads((OUT / f"F{n:02d}_plaster.json").read_text(encoding="utf-8"))
+    F = js["faces"]
+    groups = [("مكاتب", lambda f: f["place"] == "مكتب"), ("غرف خدمات", lambda f: f["place"] == "غرفة خدمات"),
+              ("سلالم", lambda f: f["place"] == "سلم"), ("الطرقة", lambda f: f["place"] == "طرقة"),
+              ("بهو المصعد", lambda f: f["place"] == "بهو المصعد")]
+    keys = ("gross", "ded_door", "ded_window", "ded_other", "ded_shaft_door", "net")
+
+    def tot(sel):
+        return {k: sum(f[k] for f in sel) for k in keys} | {"n": len(sel)}
+    rows = [(lab, tot([f for f in F if fn(f)])) for lab, fn in groups]
+    rows = [r for r in rows if r[1]["n"]]
+    t_int = tot([f for f in F if f["group"] != "external"])
+    t_ext = tot([f for f in F if f["group"] == "external"])
+    t_all = {k: t_int[k] + t_ext[k] for k in keys} | {"n": t_int["n"] + t_ext["n"]}
+    sd = js["meta"]["shaft_doors"]
+    nded = sum(1 for x in sd if x["face"])
+    fmt = lambda v: f"{v:,.2f}"  # noqa: E731
+
+    def tr(lab, t, cls=""):
+        return (f"<tr class='{cls}'><td class='l'>{lab}</td><td>{t['n']}</td>" +
+                "".join(f"<td>{fmt(t[k])}</td>" for k in keys[:-1]) + f"<td class='net'>{fmt(t['net'])}</td></tr>")
+    body = "".join(tr(l, t) for l, t in rows) + tr("إجمالي المحارة الداخلية", t_int, "sub") + \
+        tr("محارة الواجهات الخارجية", t_ext, "sub") + tr("إجمالي محارة الدور", t_all, "tot")
+    p = js["meta"].get("sill") or 0
+    html = f"""<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><style>
+body{{font-family:'DejaVu Sans',sans-serif;margin:0;padding:28px 34px;background:#fff;color:#1d2733;width:1180px}}
+h1{{font-size:28px;margin:0 0 4px}} .sub1{{color:#555;font-size:15px;margin-bottom:18px}}
+.cards{{display:flex;gap:14px;margin-bottom:18px}} .card{{flex:1;border:1px solid #d5dce4;border-radius:10px;padding:12px 16px}}
+.card b{{display:block;font-size:26px;margin-top:4px}} .card.main{{background:#1f5fbf;color:#fff;border-color:#1f5fbf}}
+table{{border-collapse:collapse;width:100%;font-size:16px}} th{{background:#e8eef6;padding:9px 6px;border:1px solid #c9d3de;font-size:14.5px}}
+td{{padding:8px 6px;border:1px solid #d5dce4;text-align:center;direction:ltr}} td.l{{text-align:right;direction:rtl;font-weight:bold}}
+td.net{{font-weight:bold;background:#f3f8ee}} tr.sub td{{background:#fff7e0;font-weight:bold}} tr.tot td{{background:#1f5fbf;color:#fff;font-weight:bold;font-size:17px}}
+ul{{font-size:14px;color:#333;margin:16px 0 0;padding-right:20px;line-height:1.7}}
+</style></head><body>
+<h1>حصر المحارة — الدور {n} (منسوب {js['meta']['level']:+.2f})</h1>
+<div class="sub1">مول ديوان — الكميات بالمتر المربع؛ التفاصيل وجهًا بوجه في F{n:02d}_plaster.xlsx والصورة المرقمة F{n:02d}_plaster.png</div>
+<div class="cards">
+<div class="card">المحارة الداخلية (صافي)<b>{fmt(t_int['net'])} م²</b></div>
+<div class="card">محارة الواجهات (صافي)<b>{fmt(t_ext['net'])} م²</b></div>
+<div class="card">فتحات الدكت (باب 60×80)<b>{len(sd)} فتحة</b></div>
+<div class="card main">الكمية النهائية للدور<b>{fmt(t_all['net'])} م²</b></div></div>
+<table><tr><th>البند</th><th>عدد الأوجه</th><th>الكمية الإجمالية م²</th><th>خصم الأبواب م²</th><th>خصم الشبابيك م²</th>
+<th>خصم فتحات المصعد وأبواب الزجاج م²</th><th>خصم أبواب الدكت م²</th><th>الكمية الصافية م²</th></tr>{body}</table>
+<ul>
+<li>ارتفاع المحارة = صافي الارتفاع تحت البلاطة − 10 سم من أسفل (مكاتب وغرف وسلالم)، و− 50 سم في الطرقة وبهو المصعد (سقف معلق).</li>
+<li>الحمامات بدون محارة داخلية، ولا توجد محارة أسقف؛ الحائط الستائري والزجاج بالارتفاع الكامل غير محسوب.</li>
+<li>الأبواب بارتفاع 2.30؛ {"الشبابيك بجلسة %.2f م" % p if p else "الشبابيك بالارتفاع الكامل"}؛ شبابيك الخدمة 0.80×0.60؛ الواجهات بارتفاع الدور 3.20.</li>
+<li>باب خدمة 60×80 لكل دكت: {len(sd)} فتحة، المخصوم منها {nded} ({nded * 0.48:.2f} م²).</li>
+</ul></body></html>"""
+    out_png = out_png or OUT / f"F{n:02d}_plaster_summary.png"
+    import os
+    import shutil
+    import subprocess
+    import tempfile
+    exe = os.environ.get("CHROME") or next((c for c in ("/opt/pw-browsers/chromium", shutil.which("chromium"),
+                                                          shutil.which("google-chrome"), shutil.which("chrome"),
+                                                          r"C:\Program Files\Google\Chrome\Application\chrome.exe")
+                                            if c and Path(c).exists()), None)
+    if exe is None:
+        raise RuntimeError("no Chrome/Chromium found (set CHROME=path)")
+    with tempfile.TemporaryDirectory() as td:
+        h = Path(td) / "card.html"
+        h.write_text(html, encoding="utf-8")
+        subprocess.run([exe, "--headless", "--no-sandbox", "--disable-gpu", "--hide-scrollbars",
+                        "--force-device-scale-factor=2", f"--screenshot={out_png}", "--window-size=1250,770",
+                        h.as_uri()], check=True, capture_output=True, timeout=120)
+    return out_png
 
 
 def main(argv=None):
