@@ -211,6 +211,76 @@ def image(n, d, rows, out_png):
     plt.close(fig)
 
 
+def openings_image(n, d, rows, out_png):
+    """Owner 2026-11-30: a plan with the WIDTH written beside every door and facade window (as drawn; masonry opening
+    = width + 5 cm for doors / service windows), plus the undrawn duct service doors 60x80."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.lines import Line2D
+    import snap
+    pre = d["preliminary"]
+    xs = [v for w in d["walls"]["records"] for v in (w["x1"], w["x2"])]
+    ys = [v for w in d["walls"]["records"] for v in (w["y1"], w["y2"])]
+    z = (min(xs) - 1.0, min(ys) - 1.0, max(xs) + 1.0, max(ys) + 1.0)
+    W, H = z[2] - z[0], z[3] - z[1]
+    fig, ax = plt.subplots(figsize=(W * 1.15 + 4, H * 1.15))
+    snap.arch_draw(ax, n, z, layers=["W", "WIN", "Etabs-col", "ST"], texts=False, lw=0.35)
+    for ln in ax.get_lines():
+        ln.set_alpha(0.4)
+    C = {"door": "#d35400", "window": "#0077b6", "svc": "#2e7d32", "opening": "#7b1fa2"}
+    cnt = {"door": 0, "window": 0, "svc": 0, "opening": 0}
+    for r in rows:
+        ax.plot([r["x1"], r["x2"]], [r["y1"], r["y2"]], color="#9e9e9e", lw=1.6, solid_capstyle="butt", zorder=5)
+        Lw = math.hypot(r["x2"] - r["x1"], r["y2"] - r["y1"]) or 1e-9
+        ux, uy = (r["x2"] - r["x1"]) / Lw, (r["y2"] - r["y1"]) / Lw
+        nx, ny = -uy, ux
+        for o in r["openings"]:
+            if not o.get("at"):
+                continue
+            w = o["width"]
+            k = o["type"] if o["type"] in ("door", "window") else "opening"
+            if k == "window" and abs(w - 0.80) <= 0.03:
+                k = "svc"
+            cnt[k] += 1
+            x, y = o["at"]
+            ax.plot([x - ux * w / 2, x + ux * w / 2], [y - uy * w / 2, y + uy * w / 2], color=C[k], lw=4,
+                    solid_capstyle="butt", zorder=7)
+            lab = f"{w:.2f}" + (" x0.60" if k == "svc" else "")
+            off = 0.32 if k != "window" else 0.45
+            # put the label on the side of the wall away from the building edge when the wall is exterior
+            ang = math.degrees(math.atan2(uy, ux))
+            if ang > 90.5 or ang < -89.5:
+                ang += 180
+            ax.text(x + nx * off, y + ny * off, lab, fontsize=8.5, ha="center", va="center", color=C[k], rotation=ang,
+                    fontweight="bold", zorder=9, bbox=dict(boxstyle="round,pad=0.12", fc="white", ec=C[k], lw=0.6, alpha=0.95))
+    sh_rooms = {r["id"]: r for r in d["rooms"]["rooms"] if r.get("category") == "shaft"}
+    nd = 0
+    for r in rows:
+        for sid in r.get("shaft_doors") or []:
+            c = sh_rooms.get(sid, {}).get("centroid")
+            if c:
+                nd += 1
+                ax.plot([c[0]], [c[1]], marker="s", ms=7, mfc="#ff9800", mec="black", mew=0.6, zorder=9)
+                ax.text(c[0] + 0.25, c[1] + 0.25, "0.60x0.80", fontsize=7.5, color="#e65100", fontweight="bold", zorder=9,
+                        bbox=dict(boxstyle="round,pad=0.1", fc="white", ec="#e65100", lw=0.5, alpha=0.95))
+    hs = [Line2D([0], [0], color=C["door"], lw=4, label=f"door - width as drawn ({cnt['door']})  [masonry: +5 cm, h 2.30]"),
+          Line2D([0], [0], color=C["window"], lw=4, label=f"facade window - width ({cnt['window']})"),
+          Line2D([0], [0], color=C["svc"], lw=4, label=f"service window 0.80x0.60 ({cnt['svc']})  [masonry 0.85x0.65]")]
+    if cnt["opening"]:
+        hs.append(Line2D([0], [0], color=C["opening"], lw=4, label=f"opening without door ({cnt['opening']})"))
+    hs.append(Line2D([0], [0], marker="s", ms=7, mfc="#ff9800", mec="black", lw=0, label=f"duct service door 0.60x0.80, not drawn ({nd})"))
+    hs.append(Line2D([0], [0], color="#9e9e9e", lw=2, label="counted masonry wall"))
+    ax.legend(handles=hs, loc="upper left", bbox_to_anchor=(1.01, 1.0), fontsize=11, frameon=False)
+    ax.set_title(f"FLOOR {n}  ({d['level']:+.2f})  -  door and window widths (m)  -  {cnt['door']} doors, "
+                 f"{cnt['window'] + cnt['svc']} windows, {nd} duct doors", fontsize=14)
+    ax.set_xlim(z[0], z[2])
+    ax.set_ylim(z[1], z[3])
+    ax.set_aspect("equal")
+    fig.savefig(out_png, dpi=110, bbox_inches="tight")
+    plt.close(fig)
+
+
 def workbook(n, d, rows, out_xlsx):
     from openpyxl import Workbook
     from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
@@ -477,6 +547,7 @@ def run(n, rerun=False):
     png, xlsx = OUT / f"F{n:02d}_masonry.png", OUT / f"F{n:02d}_masonry.xlsx"
     height_details(n, rows)
     image(n, d, rows, png)
+    openings_image(n, d, rows, OUT / f"F{n:02d}_openings.png")
     workbook(n, d, rows, xlsx)
     (OUT / f"F{n:02d}_masonry_order.json").write_text(
         json.dumps([{"no": r["no"], "id": r["id"], "area_net": r["area_net"]} for r in rows], ensure_ascii=False), encoding="utf-8")

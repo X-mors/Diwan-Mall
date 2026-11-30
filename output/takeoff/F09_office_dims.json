@@ -1,0 +1,294 @@
+[
+ {
+  "id": "F09-R04",
+  "name": "مكتب 1",
+  "area": 23.32,
+  "centre": [
+   12.79,
+   30.6
+  ],
+  "width_EW": 7.43,
+  "length_NS": 3.2,
+  "irregular": false,
+  "ends": []
+ },
+ {
+  "id": "F09-R01",
+  "name": "مكتب 2",
+  "area": 44.93,
+  "centre": [
+   13.211,
+   35.228
+  ],
+  "width_EW": 8.03,
+  "length_NS": 5.82,
+  "irregular": true,
+  "ends": [
+   {
+    "y": 32.47,
+    "width": 6.65
+   }
+  ]
+ },
+ {
+  "id": "F09-R02",
+  "name": "مكتب 3",
+  "area": 38.45,
+  "centre": [
+   4.469,
+   35.153
+  ],
+  "width_EW": 6.58,
+  "length_NS": 5.5,
+  "irregular": true,
+  "ends": [
+   {
+    "y": 32.47,
+    "width": 5.76
+   }
+  ]
+ },
+ {
+  "id": "F09-R03",
+  "name": "مكتب 4",
+  "area": 14.77,
+  "centre": [
+   3.495,
+   30.606
+  ],
+  "width_EW": 3.93,
+  "length_NS": 3.2,
+  "irregular": true,
+  "ends": [
+   {
+    "y": 32.05,
+    "width": 5.77
+   },
+   {
+    "y": 29.15,
+    "width": 3.93
+   }
+  ]
+ },
+ {
+  "id": "F09-R05",
+  "name": "مكتب 5",
+  "area": 14.14,
+  "centre": [
+   2.594,
+   27.079
+  ],
+  "width_EW": 3.93,
+  "length_NS": 2.85,
+  "irregular": true,
+  "ends": [
+   {
+    "y": 25.8,
+    "width": 5.76
+   }
+  ]
+ },
+ {
+  "id": "F09-R06",
+  "name": "مكتب 6",
+  "area": 18.96,
+  "centre": [
+   1.79,
+   23.872
+  ],
+  "width_EW": 4.98,
+  "length_NS": 3.33,
+  "irregular": true,
+  "ends": [
+   {
+    "y": 25.38,
+    "width": 6.82
+   },
+   {
+    "y": 22.35,
+    "width": 4.98
+   }
+  ]
+ },
+ {
+  "id": "F09-R07",
+  "name": "مكتب 7",
+  "area": 19.49,
+  "centre": [
+   1.578,
+   20.355
+  ],
+  "width_EW": 6.82,
+  "length_NS": 2.89,
+  "irregular": true,
+  "ends": [
+   {
+    "y": 19.06,
+    "width": 6.81
+   }
+  ]
+ },
+ {
+  "id": "F09-R08",
+  "name": "مكتب 8",
+  "area": 19.79,
+  "centre": [
+   2.496,
+   17.252
+  ],
+  "width_EW": 6.82,
+  "length_NS": 3.09,
+  "irregular": true,
+  "ends": [
+   {
+    "y": 18.64,
+    "width": 6.82
+   },
+   {
+    "y": 15.85,
+    "width": 4.98
+   }
+  ]
+ },
+ {
+  "id": "F09-R10",
+  "name": "مكتب 9",
+  "area": 16.88,
+  "centre": [
+   1.578,
+   14.13
+  ],
+  "width_EW": 4.98,
+  "length_NS": 2.9,
+  "irregular": true,
+  "ends": [
+   {
+    "y": 15.43,
+    "width": 4.98
+   }
+  ]
+ },
+ {
+  "id": "F09-R13",
+  "name": "مكتب 10",
+  "area": 18.43,
+  "centre": [
+   4.053,
+   7.518
+  ],
+  "width_EW": 5.77,
+  "length_NS": 3.23,
+  "irregular": true,
+  "ends": []
+ },
+ {
+  "id": "F09-R16",
+  "name": "مكتب 11",
+  "area": 41.07,
+  "centre": [
+   4.538,
+   2.84
+  ],
+  "width_EW": 7.12,
+  "length_NS": 5.35,
+  "irregular": true,
+  "ends": [
+   {
+    "y": -0.33,
+    "width": 4.49
+   }
+  ]
+ },
+ {
+  "id": "F09-R15",
+  "name": "مكتب 12",
+  "area": 29.22,
+  "centre": [
+   11.18,
+   1.549
+  ],
+  "width_EW": 4.13,
+  "length_NS": 6.13,
+  "irregular": true,
+  "ends": [
+   {
+    "y": 5.5,
+    "width": 5.78
+   },
+   {
+    "y": -0.33,
+    "width": 4.28
+   }
+  ]
+ },
+ {
+  "id": "F09-R14",
+  "name": "مكتب 13",
+  "area": 16.82,
+  "centre": [
+   11.964,
+   7.292
+  ],
+  "width_EW": 5.78,
+  "length_NS": 3.05,
+  "irregular": true,
+  "ends": [
+   {
+    "y": 8.67,
+    "width": 5.63
+   },
+   {
+    "y": 5.92,
+    "width": 3.85
+   }
+  ]
+ },
+ {
+  "id": "F09-R12",
+  "name": "مكتب 14",
+  "area": 17.21,
+  "centre": [
+   11.964,
+   10.433
+  ],
+  "width_EW": 5.78,
+  "length_NS": 2.99,
+  "irregular": false,
+  "ends": []
+ },
+ {
+  "id": "F09-R11",
+  "name": "مكتب 15",
+  "area": 18.42,
+  "centre": [
+   11.101,
+   13.716
+  ],
+  "width_EW": 5.78,
+  "length_NS": 3.36,
+  "irregular": true,
+  "ends": [
+   {
+    "y": 15.27,
+    "width": 2.63
+   },
+   {
+    "y": 12.2,
+    "width": 5.4
+   }
+  ]
+ },
+ {
+  "id": "F09-R09",
+  "name": "مكتب 16",
+  "area": 16.08,
+  "centre": [
+   11.078,
+   16.973
+  ],
+  "width_EW": 5.78,
+  "length_NS": 2.87,
+  "irregular": false,
+  "ends": []
+ }
+]
