@@ -378,6 +378,48 @@ def facade_pier_zones(floor_no, depth=0.27):
     return out
 
 
+def slab_edge_pier_zones(HW, depth=0.27):
+    """Floors whose architectural facade has no `try` outline (2-8): the piers between the windows are found on the
+    STRUCTURAL slab edge of the ceiling above the floor, which wraps each pier (coordinator / owner 2026-11-30):
+    a long facade edge, a short step out (0.06-0.30 m), a face 0.35-1.30 m, a step back, a long facade edge again.
+    Zone = `depth` behind the face, in the architectural local frame.  Same output as facade_pier_zones()."""
+    import math as _m
+    from shapely.affinity import translate
+    from shapely.geometry import Point, Polygon
+    plan = (HW or {}).get("_plan")
+    if not plan or plan.get("_outline") is None:
+        return []
+    sdx, sdy = HW["_shift"]
+    O = translate(plan["_outline"], -sdx, -sdy)
+    out = []
+    for gm in ([O] if O.geom_type == "Polygon" else list(O.geoms)):
+        pts = list(gm.exterior.coords)[:-1]
+        q = [pts[0]]
+        for pt in pts[1:]:
+            if _m.dist(pt, q[-1]) > 0.005:
+                q.append(pt)
+        n = len(q)
+        for i in range(n):
+            z0, a, b, c, d, e = (q[(i + k) % n] for k in range(6))
+            L = [_m.dist(u, v) for u, v in ((z0, a), (a, b), (b, c), (c, d), (d, e))]
+            if not (L[0] >= 0.9 and L[4] >= 0.9 and 0.06 <= L[1] <= 0.30 and 0.06 <= L[3] <= 0.30 and 0.35 <= L[2] <= 1.30):
+                continue
+            u = [((v[0] - w_[0]) / l, (v[1] - w_[1]) / l) for (w_, v), l in zip(((z0, a), (a, b), (b, c), (c, d), (d, e)), L)]
+            par = lambda p_, q_: abs(p_[0] * q_[0] + p_[1] * q_[1])  # noqa: E731
+            if par(u[0], u[2]) < 0.97 or par(u[4], u[2]) < 0.97 or par(u[1], u[2]) > 0.3 or par(u[3], u[2]) > 0.3:
+                continue
+            m = ((b[0] + c[0]) / 2, (b[1] + c[1]) / 2)
+            nr = (u[2][1], -u[2][0])
+            if gm.contains(Point(m[0] + nr[0] * 0.02, m[1] + nr[1] * 0.02)):
+                nr = (-nr[0], -nr[1])                       # outward normal of the face
+            if u[1][0] * nr[0] + u[1][1] * nr[1] < 0.5:      # step goes OUT then the face: a pier, not a recess
+                continue
+            poly = Polygon([b, c, (c[0] - nr[0] * depth, c[1] - nr[1] * depth), (b[0] - nr[0] * depth, b[1] - nr[1] * depth)])
+            out.append({"poly": poly, "face": round(L[2], 3), "centre": (round(float(m[0]), 3), round(float(m[1]), 3)),
+                        "source": "structural slab edge"})
+    return out
+
+
 def solid_length_in(w, zones, P):
     """Length of the wall's centre line inside `zones` that is SOLID (door / window / opening spans with their masonry
     widening removed), so a pier deduction never overlaps a window deduction."""
@@ -806,6 +848,8 @@ def merge_floor(b, P: Params):
     pier_len, piers, stubs = {}, [], []
     if P.facade_piers and b.get("floor_no"):
         piers = facade_pier_zones(b["floor_no"])
+        if not piers and HW:
+            piers = slab_edge_pier_zones(HW)
         if piers:
             zones = [z["poly"] for z in piers]
             if HW and HW.get("_plan"):       # only the part of a pier NOT already a structural column (no double deduction)
