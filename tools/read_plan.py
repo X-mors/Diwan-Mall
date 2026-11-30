@@ -95,10 +95,10 @@ SOLID_KINDS = ("wall", "column", "solid_try", "extension", "mass", "shaft")
 # Walls missing from the drawing by a drafting error (checked against the floors drawn the same way), added as
 # masonry walls so the takeoff matches what is built.  Reviewed one by one; shown in the takeoff Excel with a note.
 DRAWING_FIXES = {
-    # F08: east wall of the duct at (9.07..9.54, 2.87..3.59) not drawn (the duct and its X box are there; F06/F07 draw
-    # it as W 0.12 x 0.72 at x=9.54).  Check 2026-11-29: output/questions/F08_shaft_east_wall.png
+    # F08: east wall of the duct at (9.07..9.54, 2.87..3.59): only its outer face is drawn, on layer 0 (handle 49D3, x=9.595)
+    # instead of W, and the inner face (x=9.475) is missing; F05/F06/F07 draw both faces on W (0.12 x 0.72 at x=9.54).  Check 2026-11-29: output/questions/F08_shaft_east_wall.png
     8: [{"id": "FIX-1", "x1": 9.54, "y1": 2.87, "x2": 9.54, "y2": 3.59, "thickness": 0.12,
-         "reason": "جدار الدكت الشرقي غير مرسوم في الدور 8 (خطأ رسم) - أُضيف مثل الدورين 6 و7"}],
+         "reason": "جدار الدكت الشرقي: وجهه الخارجي مرسوم على طبقة 0 بدل W ووجهه الداخلي غير مرسوم (خطأ رسم) - أُضيف مثل الدورين 6 و7"}],
 }
 
 
