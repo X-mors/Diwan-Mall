@@ -849,8 +849,8 @@ def merge_floor(b, P: Params):
     pier_len, piers, stubs = {}, [], []
     if P.facade_piers and b.get("floor_no"):
         piers = facade_pier_zones(b["floor_no"])
-        if not piers and HW:
-            piers = slab_edge_pier_zones(HW)
+        # owner 2026-11-30 (floor 8 east facade): a slab edge wrapping a pier does NOT make it concrete; only the drawn
+        # structural column is (pier 1.03 = column + masonry).  slab_edge_pier_zones() is kept for review shots only.
         if piers:
             zones = [z["poly"] for z in piers]
             if HW and HW.get("_plan"):       # only the part of a pier NOT already a structural column (no double deduction)

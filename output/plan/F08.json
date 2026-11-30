@@ -13890,10 +13890,10 @@
     "ded_door": 2.19,
     "ded_window": 123.78,
     "ded_opening": 0.0,
-    "ded_concrete": 13.06,
+    "ded_concrete": 5.04,
     "ded_shaft_door": 0.48,
-    "length_in_str_concrete": 4.51,
-    "area_net": 112.9
+    "length_in_str_concrete": 1.81,
+    "area_net": 120.91
    },
    "0.25|exterior": {
     "n": 27,
@@ -13903,10 +13903,10 @@
     "ded_door": 0.0,
     "ded_window": 123.78,
     "ded_opening": 0.0,
-    "ded_concrete": 12.94,
+    "ded_concrete": 4.92,
     "ded_shaft_door": 0.0,
-    "length_in_str_concrete": 4.46,
-    "area_net": 83.31
+    "length_in_str_concrete": 1.76,
+    "area_net": 91.32
    },
    "0.25|interior": {
     "n": 3,
@@ -14098,10 +14098,10 @@
     "ded_door": 80.87,
     "ded_window": 123.78,
     "ded_opening": 0.0,
-    "ded_concrete": 22.44,
+    "ded_concrete": 14.43,
     "ded_shaft_door": 6.72,
-    "length_in_str_concrete": 7.74,
-    "area_net": 709.73
+    "length_in_str_concrete": 5.03,
+    "area_net": 717.75
    },
    "ALL|exterior": {
     "n": 57,
@@ -14111,10 +14111,10 @@
     "ded_door": 0.0,
     "ded_window": 123.78,
     "ded_opening": 0.0,
-    "ded_concrete": 12.94,
+    "ded_concrete": 4.92,
     "ded_shaft_door": 0.0,
-    "length_in_str_concrete": 4.46,
-    "area_net": 118.81
+    "length_in_str_concrete": 1.76,
+    "area_net": 126.83
    },
    "ALL|interior": {
     "n": 94,
@@ -15110,10 +15110,10 @@
     "ded_door": 0.0,
     "ded_window": 7.5,
     "ded_opening": 0.0,
-    "ded_concrete": 1.31,
+    "ded_concrete": 0.0,
     "ded_shaft_door": 0.0,
     "shaft_doors": [],
-    "area_net": 0.296,
+    "area_net": 1.607,
     "openings": [
      {
       "type": "window",
@@ -15781,10 +15781,10 @@
     "ded_door": 0.0,
     "ded_window": 7.5,
     "ded_opening": 0.0,
-    "ded_concrete": 0.468,
+    "ded_concrete": 0.0,
     "ded_shaft_door": 0.0,
     "shaft_doors": [],
-    "area_net": 1.571,
+    "area_net": 2.039,
     "openings": [
      {
       "type": "window",
@@ -17734,10 +17734,10 @@
     "ded_door": 0.0,
     "ded_window": 12.36,
     "ded_opening": 0.0,
-    "ded_concrete": 2.775,
+    "ded_concrete": 0.0,
     "ded_shaft_door": 0.0,
     "shaft_doors": [],
-    "area_net": 0.345,
+    "area_net": 3.12,
     "openings": [
      {
       "type": "window",
@@ -18244,10 +18244,10 @@
     "ded_door": 0.0,
     "ded_window": 7.05,
     "ded_opening": 0.0,
-    "ded_concrete": 0.293,
+    "ded_concrete": 0.0,
     "ded_shaft_door": 0.0,
     "shaft_doors": [],
-    "area_net": 0.0,
+    "area_net": 0.293,
     "openings": [
      {
       "type": "window",
@@ -18535,10 +18535,10 @@
     "ded_door": 0.0,
     "ded_window": 7.05,
     "ded_opening": 0.0,
-    "ded_concrete": 1.484,
+    "ded_concrete": 0.0,
     "ded_shaft_door": 0.0,
     "shaft_doors": [],
-    "area_net": 0.0,
+    "area_net": 1.484,
     "openings": [
      {
       "type": "window",
@@ -19019,10 +19019,10 @@
     "ded_door": 0.0,
     "ded_window": 5.4,
     "ded_opening": 0.0,
-    "ded_concrete": 1.686,
+    "ded_concrete": 0.0,
     "ded_shaft_door": 0.0,
     "shaft_doors": [],
-    "area_net": 1.236,
+    "area_net": 2.922,
     "openings": [
      {
       "type": "window",
@@ -19912,10 +19912,10 @@
     "ded_door": 80.87,
     "ded_window": 123.78,
     "ded_opening": 0.0,
-    "ded_concrete": 33.83,
+    "ded_concrete": 25.81,
     "ded_shaft_door": 0.0,
-    "length_in_str_concrete": 11.59,
-    "area_net": 716.45
+    "length_in_str_concrete": 8.89,
+    "area_net": 724.47
    }
   },
   "masonry_if_tr_were_masonry": {
@@ -19927,10 +19927,10 @@
     "ded_door": 80.87,
     "ded_window": 123.78,
     "ded_opening": 0.0,
-    "ded_concrete": 47.09,
+    "ded_concrete": 39.08,
     "ded_shaft_door": 0.0,
-    "length_in_str_concrete": 16.14,
-    "area_net": 716.51
+    "length_in_str_concrete": 13.44,
+    "area_net": 724.53
    }
   },
   "masonry_excluded_on_tr": [
@@ -19948,23 +19948,17 @@
    "W135": 0.939,
    "W140": 0.461,
    "W147": 0.05,
-   "W148": 0.925,
    "W150": 0.22,
    "W151": 1.16,
    "W156": 0.482,
-   "W167": 0.11,
    "W170": 0.085,
    "W176": 0.062,
-   "W180": 0.506,
-   "W199": 0.562,
    "W202": 0.401,
    "W21": 0.081,
    "W212": 0.538,
    "W214": 0.345,
    "W215": 1.006,
-   "W39": 0.44,
    "W6": 0.154,
-   "W64": 0.16,
    "W74": 1.075,
    "W75": 0.053,
    "W80": 1.9,
@@ -19974,162 +19968,8 @@
    "W88": 0.124,
    "W9": 0.4
   },
-  "facade_piers": [
-   {
-    "face": 0.6,
-    "centre": [
-     16.756,
-     32.4
-    ],
-    "poly": [
-     [
-      16.756,
-      32.7
-     ],
-     [
-      16.756,
-      32.1
-     ],
-     [
-      16.486,
-      32.1
-     ],
-     [
-      16.486,
-      32.7
-     ],
-     [
-      16.756,
-      32.7
-     ]
-    ]
-   },
-   {
-    "face": 0.815,
-    "centre": [
-     15.104,
-     15.277
-    ],
-    "poly": [
-     [
-      15.104,
-      15.685
-     ],
-     [
-      15.104,
-      14.87
-     ],
-     [
-      14.834,
-      14.87
-     ],
-     [
-      14.834,
-      15.685
-     ],
-     [
-      15.104,
-      15.685
-     ]
-    ]
-   },
-   {
-    "face": 0.64,
-    "centre": [
-     15.104,
-     12.2
-    ],
-    "poly": [
-     [
-      15.104,
-      12.52
-     ],
-     [
-      15.104,
-      11.88
-     ],
-     [
-      14.834,
-      11.88
-     ],
-     [
-      14.834,
-      12.52
-     ],
-     [
-      15.104,
-      12.52
-     ]
-    ]
-   },
-   {
-    "face": 1.03,
-    "centre": [
-     15.104,
-     9.015
-    ],
-    "poly": [
-     [
-      15.104,
-      9.53
-     ],
-     [
-      15.104,
-      8.5
-     ],
-     [
-      14.834,
-      8.5
-     ],
-     [
-      14.834,
-      9.53
-     ],
-     [
-      15.104,
-      9.53
-     ]
-    ]
-   },
-   {
-    "face": 1.0,
-    "centre": [
-     15.104,
-     5.65
-    ],
-    "poly": [
-     [
-      15.104,
-      6.15
-     ],
-     [
-      15.104,
-      5.15
-     ],
-     [
-      14.834,
-      5.15
-     ],
-     [
-      14.834,
-      6.15
-     ],
-     [
-      15.104,
-      6.15
-     ]
-    ]
-   }
-  ],
-  "masonry_length_in_facade_piers": {
-   "W148": 0.925,
-   "W167": 0.11,
-   "W176": 0.062,
-   "W180": 0.506,
-   "W199": 0.562,
-   "W39": 0.44,
-   "W64": 0.16
-  },
+  "facade_piers": [],
+  "masonry_length_in_facade_piers": {},
   "concrete_stubs": [
    "W101",
    "W147",
