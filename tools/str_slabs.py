@@ -58,7 +58,7 @@ from sosa_decode import decode_if_encoded, is_arabic_style  # noqa: E402
 
 STR_DXF = REPO / "dxf" / "Dewan_STR_REV01.dxf"
 OUT = OUT_DIR / "structure_str"
-CACHE_VER = "s2"
+CACHE_VER = "s3"
 STR_STOREY = 3.30          # m, top-to-top of slab as DRAWN in the structural sheets (+4.50 ... +40.80)
 EXEC_STOREY = 3.20         # m, top-to-top AS EXECUTED (owner 2026-11-26: clear 3.00 under the 20 cm slab on
                            # floors 2-11) = the architectural levels (+8.90 ... +37.70).  The structural
@@ -164,8 +164,17 @@ def extract(use_cache=True):
             for v in ves:
                 if v.dxf.layer == "Etabs-col" and v.dxftype() == "LWPOLYLINE":
                     g["cols"].append({"pts": _flatten(v), "src": f"block {e.dxf.name} {e.dxf.handle}"})
+                elif v.dxf.layer in ("try", "col-g") and v.dxftype() == "LWPOLYLINE" and v.closed:
+                    g["cols"].append({"pts": _flatten(v), "src": f"block {e.dxf.name} {e.dxf.handle}", "layer": v.dxf.layer})
         if lay == "Etabs-col" and t == "LWPOLYLINE":
             g["cols"].append({"pts": _flatten(e), "src": f"model space {e.dxf.handle}"})
+        # columns drawn on layer 'try' (ETABS tr elements = real concrete, owner 2026-11-26) or 'col-g' and NOT on
+        # Etabs-col: e.g. the 60x25 columns on the west facade and the 30x65 column on the north facade of the
+        # ceilings 7-11 (owner 2026-11-30: "facade columns counted as masonry").  Small closed outlines only;
+        # the big 'col-g' highlight band (14 m long) is filtered by size in _columns().
+        if lay in ("try", "col-g") and ((t == "LWPOLYLINE" and e.closed) or t == "HATCH"):
+            for pts in ([_flatten(e)] if t == "LWPOLYLINE" else _hatch_polys(e)):
+                g["cols"].append({"pts": pts, "src": f"{lay} {e.dxf.handle}", "layer": lay})
     cache.parent.mkdir(parents=True, exist_ok=True)
     with open(cache, "wb") as f:
         pickle.dump(g, f)
@@ -510,6 +519,10 @@ def _columns(g, plan):
         P = _poly(c["pts"])
         if P is None or P.area < 0.05 or P.area > 15 or not O.contains(P.centroid):
             continue
+        if c.get("layer") in ("try", "col-g"):
+            x0, y0, x1, y1 = P.minimum_rotated_rectangle.bounds
+            if P.area > 2.0 or max(x1 - x0, y1 - y0) > 3.0:
+                continue
         if any(P.symmetric_difference(Q).area < 0.02 for Q in seen):
             continue
         seen.append(P)
