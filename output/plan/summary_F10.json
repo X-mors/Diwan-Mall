@@ -33,6 +33,8 @@
   "facade_h": null,
   "tr_partial": true,
   "tr_concrete": true,
+  "facade_piers": true,
+  "concrete_stubs": true,
   "str_concrete": true,
   "heights": "structural",
   "masonry_height": 3.0,
@@ -60,7 +62,7 @@
    "concrete_model_space": 18,
    "concrete_tr_only": 7,
    "concrete_interior_faces_m": 85.28,
-   "masonry_net_m2_prelim": 529.74,
+   "masonry_net_m2_prelim": 507.92,
    "plaster_internal_m2_prelim": 976.36,
    "external_m2_prelim": 123.74,
    "conflicts": 11
