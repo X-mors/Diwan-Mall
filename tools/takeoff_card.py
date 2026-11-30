@@ -63,7 +63,9 @@ def build(n):
         return f"<tr class='{cls}'>{''.join(cells)}</tr>"
 
     body = "".join(row(FAM_AR[f] if f in FAM_AR else f"{float(f) * 100:.0f} سم", m[f"{f}|ALL"]) for f in fams)
-    tot = m["ALL|ALL"]
+    tot = dict(m["ALL|ALL"])
+    # net = sum of the per-wall rows (exactly the Excel total; the stored floor total is rounded once more)
+    tot["area_net"] = round(sum(w["area_net"] for w in d["preliminary"]["masonry_walls"]), 2)
     body += row("الإجمالي", tot, "tot")
     ded = tot["ded_door"] + tot["ded_window"] + tot["ded_concrete"] + tot["ded_shaft_door"]
     cnt = "".join(f"<tr><td class='lab'>{html.escape(str(a))}</td><td>{b}</td><td>{html.escape(str(c or ''))}</td></tr>"
