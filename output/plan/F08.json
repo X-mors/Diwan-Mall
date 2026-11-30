@@ -48,7 +48,7 @@
   "facade_h": null,
   "tr_partial": true,
   "tr_concrete": true,
-  "facade_piers": true,
+  "facade_piers": false,
   "concrete_stubs": false,
   "str_concrete": true,
   "heights": "structural",
