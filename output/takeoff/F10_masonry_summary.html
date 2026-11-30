@@ -1,0 +1,45 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff;font-family:'Cairo','DejaVu Sans',sans-serif;color:#1d2733;}
+.page{width:1240px;padding:40px 48px;}
+.hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:4px solid #1f4e79;padding-bottom:12px;margin-bottom:22px}
+h1{margin:0;font-size:34px;color:#1f4e79;font-weight:800}
+.sub{font-size:18px;color:#555}
+.kpis{display:flex;gap:16px;margin-bottom:24px}
+.k{flex:1;border:1px solid #d5dde6;border-radius:10px;padding:14px 18px;background:#f6f9fc}
+.k .t{font-size:15px;color:#555} .k .v{font-size:30px;font-weight:800} .k .u{font-size:15px;color:#777;margin-right:4px}
+.k.minus .v{color:#b03a2e} .k.net{background:#1f4e79;border-color:#1f4e79;color:#fff} .k.net .t,.k.net .u{color:#dbe7f3}
+h2{font-size:21px;margin:22px 0 8px;color:#1f4e79}
+table{width:100%;border-collapse:collapse;font-size:17px}
+th{background:#1f4e79;color:#fff;font-weight:600;padding:8px 6px;border:1px solid #1f4e79}
+td{padding:7px 6px;border:1px solid #d5dde6;text-align:center;font-variant-numeric:tabular-nums}
+td.l{text-align:right;font-weight:600} td.net{font-weight:800;color:#1f4e79}
+tr.tot td{background:#fff2cc;font-weight:800}
+.two{display:flex;gap:24px} .two>div{flex:1}
+ul{margin:6px 0 0;padding-right:22px;font-size:16px;line-height:1.75}
+.ft{margin-top:18px;font-size:14px;color:#777;border-top:1px solid #d5dde6;padding-top:8px}
+</style></head><body><div class="page">
+<div class="hd"><div><h1>ملخص حصر المباني — الدور 10</h1><div class="sub">مول ديوان (منسوب +34.50) — الكميات بالمتر المسطح (م²)</div></div>
+<div class="sub">عدد الحوائط المحسوبة: 131</div></div>
+<div class="kpis">
+<div class="k"><div class="t">المساحة الإجمالية</div><div class="v">661.25<span class="u">م²</span></div></div>
+<div class="k minus"><div class="t">خصم الأبواب</div><div class="v">− 69.71<span class="u">م²</span></div></div>
+<div class="k minus"><div class="t">خصم الشبابيك</div><div class="v">− 49.07<span class="u">م²</span></div></div>
+<div class="k minus"><div class="t">خصم أبواب الدكت والخرسانة</div><div class="v">− 8.42<span class="u">م²</span></div></div>
+<div class="k net"><div class="t">الكمية النهائية الصافية</div><div class="v">534.05<span class="u">م²</span></div></div>
+</div>
+<h2>الكميات حسب سمك الحائط</h2>
+<table><tr><th>البند</th><th>عدد الحوائط</th><th>الطول (م)</th><th>المساحة الإجمالية (م²)</th><th>خصم الأبواب (م²)</th>
+<th>خصم الشبابيك (م²)</th><th>خصم أبواب الدكت (م²)</th><th>خصم الخرسانة (م²)</th><th>الصافي (م²)</th></tr><tr><td class='l'>مباني 10 سم</td><td>1</td><td>1.64</td><td>4.92</td><td>0.00</td><td>0.00</td><td>0.48</td><td>0.00</td><td class='net'>4.44</td></tr><tr><td class='l'>مباني 12 سم</td><td>99</td><td>170.10</td><td>504.42</td><td>67.53</td><td>0.00</td><td>3.36</td><td>1.90</td><td class='net'>431.64</td></tr><tr><td class='l'>مباني 25 سم</td><td>22</td><td>47.11</td><td>132.05</td><td>2.19</td><td>49.07</td><td>0.00</td><td>2.69</td><td class='net'>78.11</td></tr><tr><td class='l'>مباني 30 سم</td><td>2</td><td>3.81</td><td>8.90</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td class='net'>8.90</td></tr><tr><td class='l'>مباني 40 سم</td><td>3</td><td>2.23</td><td>6.62</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td class='net'>6.62</td></tr><tr><td class='l'>مباني 50 سم</td><td>1</td><td>0.29</td><td>0.88</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td class='net'>0.88</td></tr><tr><td class='l'>مباني قطع بسمك غير قياسي</td><td>3</td><td>1.15</td><td>3.46</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td class='net'>3.46</td></tr><tr class='tot'><td class='l'>الإجمالي</td><td>131</td><td>226.33</td><td>661.25</td><td>69.71</td><td>49.07</td><td>3.84</td><td>4.58</td><td class='net'>534.05</td></tr></table>
+<div class="sub" style="margin-top:6px">إجمالي الخصومات = <span dir='ltr'>661.25 − 534.05 = 127.21</span> م²</div>
+<div class="two">
+<div><h2>الفتحات المخصومة (عدد 31 باب، 11 شباك، 8 دكت)</h2>
+<table><tr><th>الفتحة</th><th>العدد</th><th>مقاس الفتحة في المباني (م)</th></tr><tr><td class='l'>باب 0.80</td><td>9</td><td>0.85 × 2.30</td></tr><tr><td class='l'>باب 0.90</td><td>4</td><td>0.95 × 2.30</td></tr><tr><td class='l'>باب 0.98</td><td>2</td><td>1.03 × 2.30</td></tr><tr><td class='l'>باب 1.00</td><td>16</td><td>1.05 × 2.30</td></tr><tr><td class='l'>شباك خدمات 0.80 × 0.60</td><td>4</td><td>0.85 × 0.65</td></tr><tr><td class='l'>شباك 1.77</td><td>1</td><td>1.77 × ارتفاع الحائط كله</td></tr><tr><td class='l'>شباك 1.80</td><td>1</td><td>1.80 × ارتفاع الحائط كله</td></tr><tr><td class='l'>شباك 2.35</td><td>3</td><td>2.35 × ارتفاع الحائط كله</td></tr><tr><td class='l'>شباك 2.50</td><td>2</td><td>2.50 × ارتفاع الحائط كله</td></tr><tr><td class='l'>باب خدمة دكت (غير مرسوم)</td><td>8</td><td>0.60 × 0.80</td></tr></table></div>
+<div style="flex:.6"><h2>أطوال الحوائط حسب الارتفاع</h2>
+<table><tr><th>ارتفاع المباني (م)</th><th>الطول (م)</th></tr><tr><td>3.00</td><td>189.35</td></tr><tr><td>2.85</td><td>20.44</td></tr><tr><td>2.50</td><td>7.04</td></tr><tr><td>2.30</td><td>15.82</td></tr></table></div>
+</div>
+<h2>أسس الحصر</h2><ul><li>الارتفاع = 3.20 من وش بلاطة لوش بلاطة ناقص عمق الخرسانة فوق الحائط (بلاطة 20 ← 3.00، بلاطة 35 ← 2.85، كمرة 70 ← 2.50، كمرة 90 ← 2.30).</li><li>الأبواب بارتفاع 2.30 وعرض الفتحة في المباني = عرض الباب + 5 سم. شبابيك الخدمات 80×60 فتحتها 85×65.</li><li>باقي الشبابيك فراغ بارتفاع الحائط كله (لا مباني تحتها).</li><li>باب خدمة 60×80 لكل دكت يُخصم من الحائط المحيط بالدكت.</li><li>خصم الخرسانة = أجزاء الحوائط الواقعة داخل أعمدة وحوائط القص بالإنشائي.</li><li>غير داخل في الحصر: الزرّاعات والدراوي، حائط واجهة المصعد تحت الكمرة (مباني لاحقًا)، الحوائط على عناصر خرسانية.</li><li>التفصيل لكل حائط برقمه في ملف الإكسل والصورة المرقمة لنفس الدور.</li></ul>
+<div class="ft">المصدر: اللوحة المعمارية للدور 10 والسقف الإنشائي فوقه — ملف التفصيل F10_masonry.xlsx</div>
+</div></body></html>
