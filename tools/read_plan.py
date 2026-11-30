@@ -129,11 +129,11 @@ class Params:
     facade_h: float | None = None     # external face height per storey: None -> storey
     tr_partial: bool = True           # owner 2026-11-27: wall on a tr element = masonry minus the part inside the column
     tr_concrete: bool = True          # ETABS 'tr'-block elements are real concrete (owner, 2026-11-26: all 7 are in the structural)
-    facade_piers: bool = False        # owner 2026-11-30 (answer on the F08 pier shot): the facade piers are MASONRY; only a
-                                      # column actually DRAWN in the structural is concrete (str_concrete deducts just that
-                                      # part).  True = old reading (every slab-edge step = concrete) -> facade_pier_zones()
-    concrete_stubs: bool = False      # same answer: a 0.40/0.50 stub next to a drawn column is masonry outside the drawn
-                                      # column (True = treat it as the column's concrete continuation)
+    facade_piers: bool = False        # OFF (owner 2026-11-30, 2nd answer): facade piers are MASONRY; only a column actually
+                                      # DRAWN in the structural is concrete (already deducted by str_concrete).  Was: piers = concrete
+                                      # (the structural slab edge wraps them, no column drawn) -> facade_pier_zones()
+    concrete_stubs: bool = False      # OFF with the same answer (only drawn structural concrete counts); was: 0.40/0.50 wall stubs (<= 0.60 m) touching a structural column /
+                                      # shear wall are its concrete continuation, not masonry
     str_concrete: bool = True         # deduct wall lengths running inside STRUCTURAL columns/cores missing or thinner in the
                                       # architectural plan (owner, 2026-11-26: the structural is what was built)
     heights: str = "structural"       # masonry height per wall: "structural" = 3.20 - concrete depth above it
