@@ -29,6 +29,7 @@
   "ceiling_plaster": false,
   "plaster_ded_corridor": 0.5,
   "lift_front_out": true,
+  "drawing_fixes": true,
   "lift_c_leg_masonry": true,
   "shaft_door": [
    0.6,
@@ -47,6 +48,8 @@
   "facade_h": null,
   "tr_partial": true,
   "tr_concrete": true,
+  "facade_piers": false,
+  "concrete_stubs": false,
   "str_concrete": true,
   "heights": "structural",
   "masonry_height": 3.0,
@@ -13462,7 +13465,7 @@
     ]
    },
    {
-    "id": "SH03",
+    "id": "SH02",
     "kind": "shaft (X)",
     "size_txt": "0.40 x 0.60",
     "bbox": [
@@ -13483,7 +13486,7 @@
     ]
    },
    {
-    "id": "SH04",
+    "id": "SH03",
     "kind": "shaft (X)",
     "size_txt": "0.40 x 0.60",
     "bbox": [
@@ -13507,7 +13510,7 @@
     ]
    },
    {
-    "id": "SH05",
+    "id": "SH04",
     "kind": "shaft? (1 DASH diagonal, no try box)",
     "size_txt": "1.03 x 0.60",
     "bbox": [
@@ -13527,7 +13530,7 @@
     ]
    },
    {
-    "id": "SH06",
+    "id": "SH05",
     "kind": "shaft (X)",
     "size_txt": "0.40 x 0.60",
     "bbox": [
@@ -13550,7 +13553,7 @@
     ]
    },
    {
-    "id": "SH07",
+    "id": "SH06",
     "kind": "post_at_curtain_wall (hatched)",
     "size_txt": "0.60 x 0.25",
     "bbox": [
@@ -13574,7 +13577,7 @@
     ]
    },
    {
-    "id": "SH08",
+    "id": "SH07",
     "kind": "shaft (X, DASH only)",
     "size_txt": "1.00 x 0.40",
     "bbox": [
@@ -13598,7 +13601,7 @@
     ]
    },
    {
-    "id": "SH09",
+    "id": "SH08",
     "kind": "shaft (X)",
     "size_txt": "0.40 x 1.03",
     "bbox": [
@@ -13622,7 +13625,7 @@
     ]
    },
    {
-    "id": "SH10",
+    "id": "SH09",
     "kind": "shaft (X)",
     "size_txt": "1.72 x 0.60",
     "bbox": [
@@ -13646,7 +13649,7 @@
     ]
    },
    {
-    "id": "SH11",
+    "id": "SH10",
     "kind": "post_at_curtain_wall (hatched)",
     "size_txt": "0.55 x 0.30",
     "bbox": [
@@ -13670,7 +13673,7 @@
     ]
    },
    {
-    "id": "SH12",
+    "id": "SH11",
     "kind": "shaft (X, DASH only)",
     "size_txt": "0.92 x 1.52",
     "bbox": [
@@ -13694,7 +13697,7 @@
     ]
    },
    {
-    "id": "SH13",
+    "id": "SH12",
     "kind": "post_at_curtain_wall (hatched)",
     "size_txt": "0.60 x 0.25",
     "bbox": [
@@ -13718,7 +13721,7 @@
     ]
    },
    {
-    "id": "SH14",
+    "id": "SH13",
     "kind": "shaft (X)",
     "size_txt": "1.72 x 0.60",
     "bbox": [
@@ -13742,7 +13745,7 @@
     ]
    },
    {
-    "id": "SH15",
+    "id": "SH14",
     "kind": "shaft (X)",
     "size_txt": "0.40 x 1.15",
     "bbox": [
@@ -13763,7 +13766,7 @@
     ]
    },
    {
-    "id": "SH16",
+    "id": "SH15",
     "kind": "shaft (X)",
     "size_txt": "1.57 x 0.60",
     "bbox": [
@@ -13787,7 +13790,7 @@
     ]
    },
    {
-    "id": "SH17",
+    "id": "SH16",
     "kind": "shaft (X)",
     "size_txt": "0.40 x 0.73",
     "bbox": [
@@ -13808,7 +13811,7 @@
     ]
    },
    {
-    "id": "SH18",
+    "id": "SH17",
     "kind": "shaft (X)",
     "size_txt": "0.40 x 0.60",
     "bbox": [
@@ -13831,7 +13834,7 @@
     ]
    },
    {
-    "id": "SH19",
+    "id": "SH18",
     "kind": "shaft (X)",
     "size_txt": "0.40 x 0.60",
     "bbox": [
@@ -14147,10 +14150,10 @@
     "ded_door": 80.64,
     "ded_window": 0.0,
     "ded_opening": 0.0,
-    "ded_concrete": 6.0,
+    "ded_concrete": 8.62,
     "ded_shaft_door": 5.76,
-    "length_in_str_concrete": 2.17,
-    "area_net": 567.09
+    "length_in_str_concrete": 3.04,
+    "area_net": 564.47
    },
    "0.12|exterior": {
     "n": 15,
@@ -14173,10 +14176,10 @@
     "ded_door": 78.22,
     "ded_window": 0.0,
     "ded_opening": 0.0,
-    "ded_concrete": 4.62,
+    "ded_concrete": 7.25,
     "ded_shaft_door": 0.0,
-    "length_in_str_concrete": 1.61,
-    "area_net": 438.88
+    "length_in_str_concrete": 2.49,
+    "area_net": 436.25
    },
    "0.12|shaft": {
     "n": 54,
@@ -14205,17 +14208,17 @@
     "area_net": 13.91
    },
    "0.25|ALL": {
-    "n": 38,
-    "length_gross": 89.19,
-    "length_net": 43.97,
-    "area_gross": 250.02,
+    "n": 37,
+    "length_gross": 88.79,
+    "length_net": 43.57,
+    "area_gross": 248.88,
     "ded_door": 2.19,
     "ded_window": 120.28,
     "ded_opening": 0.0,
-    "ded_concrete": 3.08,
+    "ded_concrete": 5.5,
     "ded_shaft_door": 0.48,
-    "length_in_str_concrete": 1.19,
-    "area_net": 124.0
+    "length_in_str_concrete": 2.01,
+    "area_net": 120.44
    },
    "0.25|exterior": {
     "n": 27,
@@ -14225,23 +14228,23 @@
     "ded_door": 0.0,
     "ded_window": 120.28,
     "ded_opening": 0.0,
-    "ded_concrete": 2.95,
+    "ded_concrete": 5.37,
     "ded_shaft_door": 0.0,
-    "length_in_str_concrete": 1.13,
-    "area_net": 93.28
+    "length_in_str_concrete": 1.95,
+    "area_net": 90.86
    },
    "0.25|interior": {
-    "n": 4,
-    "length_gross": 2.6,
-    "length_net": 2.6,
-    "area_gross": 7.73,
+    "n": 3,
+    "length_gross": 2.2,
+    "length_net": 2.2,
+    "area_gross": 6.59,
     "ded_door": 0.0,
     "ded_window": 0.0,
     "ded_opening": 0.0,
     "ded_concrete": 0.0,
     "ded_shaft_door": 0.0,
     "length_in_str_concrete": 0.0,
-    "area_net": 7.73
+    "area_net": 6.59
    },
    "0.25|shaft": {
     "n": 4,
@@ -14426,17 +14429,17 @@
     "area_net": 2.33
    },
    "ALL|ALL": {
-    "n": 231,
-    "length_gross": 330.5,
-    "length_net": 250.0,
-    "area_gross": 957.66,
+    "n": 230,
+    "length_gross": 330.1,
+    "length_net": 249.6,
+    "area_gross": 956.52,
     "ded_door": 82.82,
     "ded_window": 120.28,
     "ded_opening": 0.0,
-    "ded_concrete": 18.29,
+    "ded_concrete": 23.34,
     "ded_shaft_door": 6.72,
-    "length_in_str_concrete": 6.53,
-    "area_net": 729.54
+    "length_in_str_concrete": 8.22,
+    "area_net": 723.35
    },
    "ALL|exterior": {
     "n": 58,
@@ -14446,23 +14449,23 @@
     "ded_door": 0.0,
     "ded_window": 120.28,
     "ded_opening": 0.0,
-    "ded_concrete": 8.69,
+    "ded_concrete": 11.11,
     "ded_shaft_door": 0.0,
-    "length_in_str_concrete": 3.15,
-    "area_net": 127.23
+    "length_in_str_concrete": 3.97,
+    "area_net": 124.81
    },
    "ALL|interior": {
-    "n": 105,
-    "length_gross": 181.26,
-    "length_net": 148.2,
-    "area_gross": 537.77,
+    "n": 104,
+    "length_gross": 180.86,
+    "length_net": 147.8,
+    "area_gross": 536.63,
     "ded_door": 78.22,
     "ded_window": 0.0,
     "ded_opening": 0.0,
-    "ded_concrete": 8.1,
+    "ded_concrete": 10.73,
     "ded_shaft_door": 0.0,
-    "length_in_str_concrete": 2.77,
-    "area_net": 451.45
+    "length_in_str_concrete": 3.65,
+    "area_net": 447.68
    },
    "ALL|shaft": {
     "n": 61,
@@ -14651,10 +14654,10 @@
     "ded_door": 0.0,
     "ded_window": 10.602,
     "ded_opening": 0.0,
-    "ded_concrete": 0.0,
+    "ded_concrete": 0.439,
     "ded_shaft_door": 0.0,
     "shaft_doors": [],
-    "area_net": 9.377,
+    "area_net": 8.938,
     "openings": [
      {
       "type": "window",
@@ -14723,29 +14726,6 @@
     "note": null
    },
    {
-    "id": "W8",
-    "family": "0.25",
-    "kind": "interior",
-    "thickness": 0.25,
-    "x1": 12.63,
-    "y1": 38.575,
-    "x2": 12.63,
-    "y2": 38.975,
-    "length_gross": 0.4,
-    "height": 2.85,
-    "area_gross": 1.14,
-    "ded_door": 0.0,
-    "ded_window": 0.0,
-    "ded_opening": 0.0,
-    "ded_concrete": 0.0,
-    "ded_shaft_door": 0.0,
-    "shaft_doors": [],
-    "area_net": 1.14,
-    "openings": [],
-    "openings_in_concrete": [],
-    "note": null
-   },
-   {
     "id": "W9",
     "family": "0.12",
     "kind": "exterior",
@@ -14783,10 +14763,10 @@
     "ded_door": 0.0,
     "ded_window": 5.13,
     "ded_opening": 0.0,
-    "ded_concrete": 0.0,
+    "ded_concrete": 0.302,
     "ded_shaft_door": 0.0,
     "shaft_doors": [],
-    "area_net": 5.059,
+    "area_net": 4.757,
     "openings": [
      {
       "type": "window",
@@ -16738,10 +16718,10 @@
     "ded_door": 0.0,
     "ded_window": 0.0,
     "ded_opening": 0.0,
-    "ded_concrete": 0.0,
+    "ded_concrete": 1.68,
     "ded_shaft_door": 0.0,
     "shaft_doors": [],
-    "area_net": 2.145,
+    "area_net": 0.465,
     "openings": [],
     "openings_in_concrete": [],
     "note": null
@@ -17623,10 +17603,10 @@
     "ded_door": 0.0,
     "ded_window": 0.0,
     "ded_opening": 0.0,
-    "ded_concrete": 0.0,
+    "ded_concrete": 1.248,
     "ded_shaft_door": 0.0,
     "shaft_doors": [],
-    "area_net": 9.06,
+    "area_net": 7.812,
     "openings": [],
     "openings_in_concrete": [],
     "note": null
@@ -18141,10 +18121,10 @@
     "ded_door": 0.0,
     "ded_window": 0.0,
     "ded_opening": 0.0,
-    "ded_concrete": 0.0,
+    "ded_concrete": 1.38,
     "ded_shaft_door": 0.0,
     "shaft_doors": [],
-    "area_net": 14.94,
+    "area_net": 13.56,
     "openings": [],
     "openings_in_concrete": [],
     "note": null
@@ -20504,6 +20484,7 @@
     "W13"
    ],
    "in_structural_concrete": [
+    "W8",
     "W87"
    ],
    "lift_front_later": [
@@ -20580,10 +20561,10 @@
     "ded_door": 82.82,
     "ded_window": 120.28,
     "ded_opening": 0.0,
-    "ded_concrete": 26.38,
+    "ded_concrete": 32.57,
     "ded_shaft_door": 0.0,
-    "length_in_str_concrete": 9.22,
-    "area_net": 736.26
+    "length_in_str_concrete": 11.32,
+    "area_net": 730.07
    }
   },
   "masonry_if_tr_were_masonry": {
@@ -20595,10 +20576,10 @@
     "ded_door": 82.82,
     "ded_window": 120.28,
     "ded_opening": 0.0,
-    "ded_concrete": 35.8,
+    "ded_concrete": 41.99,
     "ded_shaft_door": 0.0,
-    "length_in_str_concrete": 12.43,
-    "area_net": 736.49
+    "length_in_str_concrete": 14.53,
+    "area_net": 730.3
    }
   },
   "masonry_excluded_on_tr": [
@@ -20609,21 +20590,30 @@
    "W94"
   ],
   "masonry_length_in_structural_concrete": {
+   "W10": 0.106,
+   "W126": 0.416,
    "W13": 2.014,
    "W141": 0.94,
+   "W146": 0.46,
    "W154": 0.22,
    "W159": 0.479,
    "W160": 1.16,
    "W20": 0.079,
    "W25": 1.389,
    "W39": 0.192,
+   "W5": 0.154,
    "W78": 1.075,
    "W79": 0.056,
+   "W8": 0.4,
    "W86": 1.9,
    "W87": 2.696,
+   "W89": 0.56,
    "W93": 0.106,
    "W94": 0.124
   },
+  "facade_piers": [],
+  "masonry_length_in_facade_piers": {},
+  "concrete_stubs": [],
   "plaster": {
    "H_p": {
     "room": 2.865,
@@ -20716,9 +20706,9 @@
   }
  },
  "timing_s": {
-  "openings": 1.2,
-  "rooms": 2.0,
-  "walls": 0.8,
-  "structure": 0.8
+  "openings": 1.4,
+  "rooms": 3.3,
+  "walls": 1.5,
+  "structure": 2.5
  }
 }
