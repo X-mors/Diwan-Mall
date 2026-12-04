@@ -900,7 +900,7 @@ def merge_floor(b, P: Params):
             hb = round(P.storey - P.lift_c_leg_beam, 3)
             r = HW[c_leg["id"]]
             HW[c_leg["id"]] = dict(r, H_mean=min(r["H_mean"], hb), H_min=min(r["H_min"], hb), H_max=min(r["H_max"], hb))
-            c_leg["reason"] += f"; height {hb:.2f} under an assumed beam 25x{P.lift_c_leg_beam * 100:.0f} (not drawn in the structural)"
+            c_leg["reason"] += f"; height {hb:.2f} under beam 25x{P.lift_c_leg_beam * 100:.0f} (owner confirmed 2026-12-04; not drawn in the structural)"
             lift_info["long_leg_beam_assumed"] = f"25x{P.lift_c_leg_beam * 100:.0f}"
         walls_m.append(c_leg)
         lift_info["long_leg_masonry_height"] = HL[c_leg["id"]]["H_mean"]

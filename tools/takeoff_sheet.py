@@ -104,7 +104,7 @@ def height_details(n, rows):
     for r in rows:
         h = HW.get(r["id"])
         if r["id"] == "LIFT-C":
-            r["height_detail"] = f"كمرة 25×90 مفترضة (غير مرسومة) ← {r['height']:.2f}"
+            r["height_detail"] = f"كمرة 25×90 (أكدها المالك، غير مرسومة بالإنشائي) ← {r['height']:.2f}"
             continue
         if not h:
             continue
@@ -332,7 +332,7 @@ def workbook(n, d, rows, out_xlsx):
                 KIND_AR.get(r["kind"], r["kind"]), r["length_gross"], r["height"], None,
                 r["ded_door"], r["ded_window"], r["ded_opening"], r["ded_concrete"], r.get("ded_shaft_door", 0.0), None, ops,
                 ("مباني بقرار المالك (الضلع الطويل لحرف C حول المصعد)"
-                 + (f"؛ الارتفاع {r['height']:.2f} تحت كمرة 25×90 مفترضة (غير مرسومة بالإنشائي)" if r["height"] < 2.9 else ""))
+                 + (f"؛ الارتفاع {r['height']:.2f} تحت كمرة 25×90 موجودة بالموقع (أكدها المالك)" if r["height"] < 2.9 else ""))
                 if r["id"] == "LIFT-C" else _note(r), r.get("height_detail")]
         for j, v in enumerate(vals, 1):
             c = ws.cell(rr, j, v)
@@ -479,7 +479,7 @@ def _assumptions_sheet(wb, n, d, rows, Font, hdr_fill, B):
         "أعمدة وحوائط القص والكور الخرساني بالإنشائي: يُخصم طول الحائط الواقع داخلها (حوائط القص 0.30 كما بالإنشائي).",
         "عناصر tr الموجودة بالإنشائي خرسانة؛ الحائط عليها لا يُحسب إلا الجزء خارج العمود الإنشائي.",
         "حائط واجهة المصعد تحت الكمرة 25×90: مباني لاحقًا (غير محسوب الآن). الضلع الطويل لحرف C حول المصعد: مباني، "
-        "ارتفاعه تحت كمرة 25×90 مفترضة (غير مرسومة بالإنشائي) — يحتاج تأكيد المالك.",
+        "ارتفاعه 2.30 تحت كمرة 25×90 موجودة بالموقع (أكدها المالك 2026-12-04، غير مرسومة بالإنشائي).",
         "خارج الحصر: الزرّاعات ودراوي الزرّاعات وتراسات الدور الثاني وبروزات البلاطات الديكورية.",
         "الأطوال كما قُرئت من خطوط الحوائط بالمعماري؛ قطع قصيرة بسمك غير قياسي تُركت كما قرئت (قائمة أدناه).",
     ]
@@ -514,9 +514,7 @@ def _assumptions_sheet(wb, n, d, rows, Font, hdr_fill, B):
         if not src and w.get("height_detail"):
             src = w["height_detail"]
         if w["id"] == "LIFT-C":
-            src = "كمرة 25×90 مفترضة"
-            if w["height"] < 2.995:
-                src += f" (لو بلا كمرة يصبح 3.00: +{w['length_gross'] * (3.0 - w['height']):.2f} م²)"
+            src = "كمرة 25×90 (أكدها المالك، غير مرسومة بالإنشائي)"
         for j, v in enumerate([w["no"], w["length_gross"], w["height"], src], 1):
             c = s.cell(r, j, v); c.border = B
         r += 1
